@@ -1,0 +1,5012 @@
+{
+ "components": {
+  "schemas": {
+   "BreakdownOut": {
+    "properties": {
+     "by": {
+      "title": "By",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "range": {
+      "$ref": "#/components/schemas/Span"
+     },
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/BreakdownRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "total_net_revenue": {
+      "title": "Total Net Revenue",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "currency",
+     "by",
+     "range",
+     "total_net_revenue",
+     "rows",
+     "is_demo"
+    ],
+    "title": "BreakdownOut",
+    "type": "object"
+   },
+   "BreakdownRow": {
+    "properties": {
+     "gross_revenue": {
+      "title": "Gross Revenue",
+      "type": "integer"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "net_revenue": {
+      "title": "Net Revenue",
+      "type": "integer"
+     },
+     "payments": {
+      "title": "Payments",
+      "type": "integer"
+     },
+     "refunds": {
+      "title": "Refunds",
+      "type": "integer"
+     },
+     "share_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Share Pct"
+     }
+    },
+    "required": [
+     "label",
+     "gross_revenue",
+     "refunds",
+     "net_revenue",
+     "payments",
+     "share_pct"
+    ],
+    "title": "BreakdownRow",
+    "type": "object"
+   },
+   "Change": {
+    "properties": {
+     "expenses": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expenses"
+     },
+     "gross_revenue": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gross Revenue"
+     },
+     "net_profit": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Profit"
+     },
+     "net_revenue": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Revenue"
+     },
+     "paying_customers": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paying Customers"
+     }
+    },
+    "required": [
+     "gross_revenue",
+     "net_revenue",
+     "expenses",
+     "net_profit",
+     "paying_customers"
+    ],
+    "title": "Change",
+    "type": "object"
+   },
+   "Cohort": {
+    "properties": {
+     "cohort_month": {
+      "format": "date",
+      "title": "Cohort Month",
+      "type": "string"
+     },
+     "retained": {
+      "items": {
+       "type": "integer"
+      },
+      "title": "Retained",
+      "type": "array"
+     },
+     "retained_pct": {
+      "items": {
+       "type": "number"
+      },
+      "title": "Retained Pct",
+      "type": "array"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "cohort_month",
+     "size",
+     "retained",
+     "retained_pct"
+    ],
+    "title": "Cohort",
+    "type": "object"
+   },
+   "ComparisonSpan": {
+    "properties": {
+     "end": {
+      "format": "date",
+      "title": "End",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start",
+     "end",
+     "kind"
+    ],
+    "title": "ComparisonSpan",
+    "type": "object"
+   },
+   "ConnectOut": {
+    "properties": {
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "title": "ConnectOut",
+    "type": "object"
+   },
+   "CurrencyOut": {
+    "properties": {
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "net_revenue_cents": {
+      "title": "Net Revenue Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "currency",
+     "net_revenue_cents"
+    ],
+    "title": "CurrencyOut",
+    "type": "object"
+   },
+   "CurrencyStats": {
+    "properties": {
+     "avg_payment_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Payment Cents"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "net_cents": {
+      "title": "Net Cents",
+      "type": "integer"
+     },
+     "paid_cents": {
+      "title": "Paid Cents",
+      "type": "integer"
+     },
+     "payments": {
+      "title": "Payments",
+      "type": "integer"
+     },
+     "refunded_cents": {
+      "title": "Refunded Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "currency",
+     "paid_cents",
+     "refunded_cents",
+     "net_cents",
+     "payments",
+     "avg_payment_cents"
+    ],
+    "title": "CurrencyStats",
+    "type": "object"
+   },
+   "CustomerChange": {
+    "properties": {
+     "active_customers": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Active Customers"
+     },
+     "avg_spend_per_customer_cents": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Spend Per Customer Cents"
+     },
+     "new_customers": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "New Customers"
+     },
+     "paying_customers": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paying Customers"
+     },
+     "returning_customers": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Returning Customers"
+     },
+     "total_customers": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Total Customers"
+     }
+    },
+    "required": [
+     "total_customers",
+     "new_customers",
+     "active_customers",
+     "paying_customers",
+     "returning_customers",
+     "avg_spend_per_customer_cents"
+    ],
+    "title": "CustomerChange",
+    "type": "object"
+   },
+   "CustomerPage": {
+    "properties": {
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/CustomerRow"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "limit": {
+      "title": "Limit",
+      "type": "integer"
+     },
+     "offset": {
+      "title": "Offset",
+      "type": "integer"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "items",
+     "total",
+     "limit",
+     "offset",
+     "currency"
+    ],
+    "title": "CustomerPage",
+    "type": "object"
+   },
+   "CustomerProfileOut": {
+    "properties": {
+     "acquired_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Acquired At"
+     },
+     "activity": {
+      "items": {
+       "$ref": "#/components/schemas/ProfileActivity"
+      },
+      "title": "Activity",
+      "type": "array"
+     },
+     "churned_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Churned At"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+     },
+     "days_since_last_activity": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Days Since Last Activity"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "first_purchase_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Purchase At"
+     },
+     "has_more_transactions": {
+      "title": "Has More Transactions",
+      "type": "boolean"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "last_activity_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Activity At"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "purchase_count": {
+      "title": "Purchase Count",
+      "type": "integer"
+     },
+     "recent_transactions": {
+      "items": {
+       "$ref": "#/components/schemas/TransactionOut"
+      },
+      "title": "Recent Transactions",
+      "type": "array"
+     },
+     "stats_by_currency": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyStats"
+      },
+      "title": "Stats By Currency",
+      "type": "array"
+     },
+     "subscription_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subscription Status"
+     },
+     "subscriptions": {
+      "items": {
+       "$ref": "#/components/schemas/ProfileSubscription"
+      },
+      "title": "Subscriptions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "id",
+     "customer_id",
+     "name",
+     "email",
+     "created_at",
+     "acquired_at",
+     "first_purchase_at",
+     "last_activity_at",
+     "days_since_last_activity",
+     "purchase_count",
+     "subscription_status",
+     "churned_at",
+     "stats_by_currency",
+     "subscriptions",
+     "activity",
+     "recent_transactions",
+     "has_more_transactions",
+     "is_demo"
+    ],
+    "title": "CustomerProfileOut",
+    "type": "object"
+   },
+   "CustomerRow": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "first_purchase_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Purchase At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "last_activity_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Activity At"
+     },
+     "lifetime_spend_cents": {
+      "title": "Lifetime Spend Cents",
+      "type": "integer"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "purchase_count": {
+      "title": "Purchase Count",
+      "type": "integer"
+     },
+     "spend_by_currency": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Spend By Currency",
+      "type": "object"
+     },
+     "subscription_status": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subscription Status"
+     }
+    },
+    "required": [
+     "id",
+     "customer_id",
+     "name",
+     "email",
+     "first_purchase_at",
+     "last_activity_at",
+     "purchase_count",
+     "subscription_status",
+     "created_at",
+     "lifetime_spend_cents",
+     "spend_by_currency"
+    ],
+    "title": "CustomerRow",
+    "type": "object"
+   },
+   "CustomerSummaryOut": {
+    "properties": {
+     "available_currencies": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyOut"
+      },
+      "title": "Available Currencies",
+      "type": "array"
+     },
+     "change": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CustomerChange"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "comparison": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ComparisonSpan"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "current": {
+      "$ref": "#/components/schemas/CustomerTotals"
+     },
+     "data_status": {
+      "$ref": "#/components/schemas/DataStatus"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "ltv": {
+      "$ref": "#/components/schemas/LtvOut"
+     },
+     "previous": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CustomerTotals"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "range": {
+      "$ref": "#/components/schemas/Span"
+     }
+    },
+    "required": [
+     "currency",
+     "available_currencies",
+     "range",
+     "comparison",
+     "current",
+     "previous",
+     "change",
+     "ltv",
+     "data_status",
+     "is_demo"
+    ],
+    "title": "CustomerSummaryOut",
+    "type": "object"
+   },
+   "CustomerTotals": {
+    "properties": {
+     "active_customers": {
+      "title": "Active Customers",
+      "type": "integer"
+     },
+     "avg_spend_per_customer_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Spend Per Customer Cents"
+     },
+     "churn_rate_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Churn Rate Pct"
+     },
+     "churned_customers": {
+      "title": "Churned Customers",
+      "type": "integer"
+     },
+     "lapsed_customers": {
+      "title": "Lapsed Customers",
+      "type": "integer"
+     },
+     "new_customers": {
+      "title": "New Customers",
+      "type": "integer"
+     },
+     "paying_customers": {
+      "title": "Paying Customers",
+      "type": "integer"
+     },
+     "retention_rate_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Retention Rate Pct"
+     },
+     "returning_customers": {
+      "title": "Returning Customers",
+      "type": "integer"
+     },
+     "subscribers_at_start": {
+      "title": "Subscribers At Start",
+      "type": "integer"
+     },
+     "total_customers": {
+      "title": "Total Customers",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "total_customers",
+     "new_customers",
+     "active_customers",
+     "paying_customers",
+     "returning_customers",
+     "subscribers_at_start",
+     "churned_customers",
+     "churn_rate_pct",
+     "retention_rate_pct",
+     "lapsed_customers",
+     "avg_spend_per_customer_cents"
+    ],
+    "title": "CustomerTotals",
+    "type": "object"
+   },
+   "DataStatus": {
+    "properties": {
+     "has_transactions": {
+      "title": "Has Transactions",
+      "type": "boolean"
+     },
+     "last_synced_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Synced At"
+     },
+     "stripe_connected": {
+      "title": "Stripe Connected",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "stripe_connected",
+     "has_transactions",
+     "last_synced_at"
+    ],
+    "title": "DataStatus",
+    "type": "object"
+   },
+   "ExpenseCreate": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "category": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+     },
+     "currency": {
+      "pattern": "^[A-Za-z]{3}$",
+      "title": "Currency",
+      "type": "string"
+     },
+     "incurred_on": {
+      "format": "date",
+      "title": "Incurred On",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 200,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "category",
+     "amount_cents",
+     "currency",
+     "incurred_on"
+    ],
+    "title": "ExpenseCreate",
+    "type": "object"
+   },
+   "ExpenseOut": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "incurred_on": {
+      "format": "date",
+      "title": "Incurred On",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "id",
+     "category",
+     "amount_cents",
+     "currency",
+     "note",
+     "incurred_on",
+     "created_at"
+    ],
+    "title": "ExpenseOut",
+    "type": "object"
+   },
+   "ForecastOut": {
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "based_on_months": {
+      "title": "Based On Months",
+      "type": "integer"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "forecast": {
+      "items": {
+       "$ref": "#/components/schemas/ForecastPoint"
+      },
+      "title": "Forecast",
+      "type": "array"
+     },
+     "history": {
+      "items": {
+       "$ref": "#/components/schemas/HistoryPoint"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "method": {
+      "title": "Method",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "trend_per_month_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trend Per Month Cents"
+     }
+    },
+    "required": [
+     "available",
+     "reason",
+     "currency",
+     "method",
+     "based_on_months",
+     "trend_per_month_cents",
+     "history",
+     "forecast",
+     "is_demo"
+    ],
+    "title": "ForecastOut",
+    "type": "object"
+   },
+   "ForecastPoint": {
+    "properties": {
+     "high_cents": {
+      "title": "High Cents",
+      "type": "integer"
+     },
+     "low_cents": {
+      "title": "Low Cents",
+      "type": "integer"
+     },
+     "month": {
+      "format": "date",
+      "title": "Month",
+      "type": "string"
+     },
+     "value_cents": {
+      "title": "Value Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "month",
+     "value_cents",
+     "low_cents",
+     "high_cents"
+    ],
+    "title": "ForecastPoint",
+    "type": "object"
+   },
+   "GrowthOut": {
+    "properties": {
+     "interval": {
+      "title": "Interval",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/GrowthPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "range": {
+      "$ref": "#/components/schemas/Span"
+     }
+    },
+    "required": [
+     "interval",
+     "range",
+     "points",
+     "is_demo"
+    ],
+    "title": "GrowthOut",
+    "type": "object"
+   },
+   "GrowthPoint": {
+    "properties": {
+     "churned_customers": {
+      "title": "Churned Customers",
+      "type": "integer"
+     },
+     "net_change": {
+      "title": "Net Change",
+      "type": "integer"
+     },
+     "new_customers": {
+      "title": "New Customers",
+      "type": "integer"
+     },
+     "period_start": {
+      "format": "date",
+      "title": "Period Start",
+      "type": "string"
+     },
+     "total_customers": {
+      "title": "Total Customers",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "period_start",
+     "new_customers",
+     "churned_customers",
+     "net_change",
+     "total_customers"
+    ],
+    "title": "GrowthPoint",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "HistoryPoint": {
+    "properties": {
+     "month": {
+      "format": "date",
+      "title": "Month",
+      "type": "string"
+     },
+     "net_revenue_cents": {
+      "title": "Net Revenue Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "month",
+     "net_revenue_cents"
+    ],
+    "title": "HistoryPoint",
+    "type": "object"
+   },
+   "IntegrationOut": {
+    "properties": {
+     "display_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Display Name"
+     },
+     "external_account_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "External Account Id"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "last_error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Error"
+     },
+     "last_synced_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Last Synced At"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "provider",
+     "status",
+     "display_name",
+     "external_account_id",
+     "last_synced_at",
+     "last_error"
+    ],
+    "title": "IntegrationOut",
+    "type": "object"
+   },
+   "LtvOut": {
+    "properties": {
+     "customers_counted": {
+      "title": "Customers Counted",
+      "type": "integer"
+     },
+     "historical_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Historical Cents"
+     },
+     "predicted_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Predicted Cents"
+     },
+     "predicted_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Predicted Reason"
+     }
+    },
+    "required": [
+     "historical_cents",
+     "customers_counted",
+     "predicted_cents",
+     "predicted_reason"
+    ],
+    "title": "LtvOut",
+    "type": "object"
+   },
+   "MrrHistoryOut": {
+    "properties": {
+     "basis": {
+      "title": "Basis",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "estimated": {
+      "title": "Estimated",
+      "type": "boolean"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/MrrPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     }
+    },
+    "required": [
+     "currency",
+     "estimated",
+     "basis",
+     "points",
+     "is_demo"
+    ],
+    "title": "MrrHistoryOut",
+    "type": "object"
+   },
+   "MrrOut": {
+    "properties": {
+     "active_subscriptions": {
+      "title": "Active Subscriptions",
+      "type": "integer"
+     },
+     "arr_cents": {
+      "title": "Arr Cents",
+      "type": "integer"
+     },
+     "as_of": {
+      "format": "date-time",
+      "title": "As Of",
+      "type": "string"
+     },
+     "includes_unpriceable_subscriptions": {
+      "title": "Includes Unpriceable Subscriptions",
+      "type": "boolean"
+     },
+     "mrr_cents": {
+      "title": "Mrr Cents",
+      "type": "integer"
+     },
+     "past_due_mrr_cents": {
+      "title": "Past Due Mrr Cents",
+      "type": "integer"
+     },
+     "trialing_mrr_cents": {
+      "title": "Trialing Mrr Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "mrr_cents",
+     "arr_cents",
+     "trialing_mrr_cents",
+     "past_due_mrr_cents",
+     "active_subscriptions",
+     "includes_unpriceable_subscriptions",
+     "as_of"
+    ],
+    "title": "MrrOut",
+    "type": "object"
+   },
+   "MrrPoint": {
+    "properties": {
+     "churned_mrr_cents": {
+      "title": "Churned Mrr Cents",
+      "type": "integer"
+     },
+     "month": {
+      "format": "date",
+      "title": "Month",
+      "type": "string"
+     },
+     "mrr_cents": {
+      "title": "Mrr Cents",
+      "type": "integer"
+     },
+     "net_new_mrr_cents": {
+      "title": "Net New Mrr Cents",
+      "type": "integer"
+     },
+     "new_mrr_cents": {
+      "title": "New Mrr Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "month",
+     "mrr_cents",
+     "new_mrr_cents",
+     "churned_mrr_cents",
+     "net_new_mrr_cents"
+    ],
+    "title": "MrrPoint",
+    "type": "object"
+   },
+   "NewReturningOut": {
+    "properties": {
+     "interval": {
+      "title": "Interval",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/NewReturningPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "range": {
+      "$ref": "#/components/schemas/Span"
+     }
+    },
+    "required": [
+     "interval",
+     "range",
+     "points",
+     "is_demo"
+    ],
+    "title": "NewReturningOut",
+    "type": "object"
+   },
+   "NewReturningPoint": {
+    "properties": {
+     "new_paying": {
+      "title": "New Paying",
+      "type": "integer"
+     },
+     "period_start": {
+      "format": "date",
+      "title": "Period Start",
+      "type": "string"
+     },
+     "returning_paying": {
+      "title": "Returning Paying",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "period_start",
+     "new_paying",
+     "returning_paying"
+    ],
+    "title": "NewReturningPoint",
+    "type": "object"
+   },
+   "ProfileActivity": {
+    "properties": {
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+     },
+     "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "type",
+     "description",
+     "occurred_at",
+     "metadata"
+    ],
+    "title": "ProfileActivity",
+    "type": "object"
+   },
+   "ProfileSubscription": {
+    "properties": {
+     "billing_interval": {
+      "title": "Billing Interval",
+      "type": "string"
+     },
+     "cancel_at_period_end": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cancel At Period End"
+     },
+     "canceled_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Canceled At"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "current_period_end": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Period End"
+     },
+     "external_id": {
+      "title": "External Id",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "interval_count": {
+      "title": "Interval Count",
+      "type": "integer"
+     },
+     "mrr_cents": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mrr Cents"
+     },
+     "plan_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Name"
+     },
+     "started_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Started At"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "unit_amount_cents": {
+      "title": "Unit Amount Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "external_id",
+     "status",
+     "plan_name",
+     "billing_interval",
+     "interval_count",
+     "unit_amount_cents",
+     "currency",
+     "mrr_cents",
+     "started_at",
+     "canceled_at",
+     "current_period_end",
+     "cancel_at_period_end"
+    ],
+    "title": "ProfileSubscription",
+    "type": "object"
+   },
+   "RetentionOut": {
+    "properties": {
+     "cohorts": {
+      "items": {
+       "$ref": "#/components/schemas/Cohort"
+      },
+      "title": "Cohorts",
+      "type": "array"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "note",
+     "cohorts",
+     "is_demo"
+    ],
+    "title": "RetentionOut",
+    "type": "object"
+   },
+   "Segment": {
+    "properties": {
+     "customers": {
+      "title": "Customers",
+      "type": "integer"
+     },
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "spend_cents": {
+      "title": "Spend Cents",
+      "type": "integer"
+     },
+     "spend_share_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spend Share Pct"
+     }
+    },
+    "required": [
+     "label",
+     "customers",
+     "spend_cents",
+     "spend_share_pct"
+    ],
+    "title": "Segment",
+    "type": "object"
+   },
+   "SegmentsOut": {
+    "properties": {
+     "by": {
+      "title": "By",
+      "type": "string"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "segments": {
+      "items": {
+       "$ref": "#/components/schemas/Segment"
+      },
+      "title": "Segments",
+      "type": "array"
+     },
+     "total_customers": {
+      "title": "Total Customers",
+      "type": "integer"
+     },
+     "total_spend_cents": {
+      "title": "Total Spend Cents",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "currency",
+     "by",
+     "total_customers",
+     "total_spend_cents",
+     "segments",
+     "is_demo"
+    ],
+    "title": "SegmentsOut",
+    "type": "object"
+   },
+   "SeriesPoint": {
+    "properties": {
+     "expenses": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expenses"
+     },
+     "gross_revenue": {
+      "title": "Gross Revenue",
+      "type": "integer"
+     },
+     "growth_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Growth Pct"
+     },
+     "net_profit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Profit"
+     },
+     "net_revenue": {
+      "title": "Net Revenue",
+      "type": "integer"
+     },
+     "payments": {
+      "title": "Payments",
+      "type": "integer"
+     },
+     "period_start": {
+      "format": "date",
+      "title": "Period Start",
+      "type": "string"
+     },
+     "refunds": {
+      "title": "Refunds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "period_start",
+     "gross_revenue",
+     "refunds",
+     "net_revenue",
+     "payments",
+     "expenses",
+     "net_profit",
+     "growth_pct"
+    ],
+    "title": "SeriesPoint",
+    "type": "object"
+   },
+   "Span": {
+    "properties": {
+     "end": {
+      "format": "date",
+      "title": "End",
+      "type": "string"
+     },
+     "start": {
+      "format": "date",
+      "title": "Start",
+      "type": "string"
+     }
+    },
+    "required": [
+     "start",
+     "end"
+    ],
+    "title": "Span",
+    "type": "object"
+   },
+   "StatusOut": {
+    "properties": {
+     "available_currencies": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyOut"
+      },
+      "title": "Available Currencies",
+      "type": "array"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "data_status": {
+      "$ref": "#/components/schemas/DataStatus"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "currency",
+     "available_currencies",
+     "data_status",
+     "is_demo"
+    ],
+    "title": "StatusOut",
+    "type": "object"
+   },
+   "SummaryOut": {
+    "properties": {
+     "available_currencies": {
+      "items": {
+       "$ref": "#/components/schemas/CurrencyOut"
+      },
+      "title": "Available Currencies",
+      "type": "array"
+     },
+     "change": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Change"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "comparison": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ComparisonSpan"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "current": {
+      "$ref": "#/components/schemas/Totals"
+     },
+     "data_status": {
+      "$ref": "#/components/schemas/DataStatus"
+     },
+     "filtered": {
+      "title": "Filtered",
+      "type": "boolean"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "mrr": {
+      "$ref": "#/components/schemas/MrrOut"
+     },
+     "previous": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Totals"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "range": {
+      "$ref": "#/components/schemas/Span"
+     }
+    },
+    "required": [
+     "currency",
+     "available_currencies",
+     "range",
+     "comparison",
+     "filtered",
+     "current",
+     "previous",
+     "change",
+     "mrr",
+     "data_status",
+     "is_demo"
+    ],
+    "title": "SummaryOut",
+    "type": "object"
+   },
+   "SyncRunOut": {
+    "properties": {
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "stats": {
+      "additionalProperties": true,
+      "title": "Stats",
+      "type": "object"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "kind",
+     "status",
+     "started_at",
+     "finished_at",
+     "stats",
+     "error"
+    ],
+    "title": "SyncRunOut",
+    "type": "object"
+   },
+   "TimeseriesOut": {
+    "properties": {
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "filtered": {
+      "title": "Filtered",
+      "type": "boolean"
+     },
+     "interval": {
+      "title": "Interval",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "points": {
+      "items": {
+       "$ref": "#/components/schemas/SeriesPoint"
+      },
+      "title": "Points",
+      "type": "array"
+     },
+     "range": {
+      "$ref": "#/components/schemas/Span"
+     }
+    },
+    "required": [
+     "currency",
+     "interval",
+     "range",
+     "filtered",
+     "points",
+     "is_demo"
+    ],
+    "title": "TimeseriesOut",
+    "type": "object"
+   },
+   "Totals": {
+    "properties": {
+     "avg_revenue_per_customer": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avg Revenue Per Customer"
+     },
+     "expenses": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expenses"
+     },
+     "gross_revenue": {
+      "title": "Gross Revenue",
+      "type": "integer"
+     },
+     "net_profit": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Net Profit"
+     },
+     "net_revenue": {
+      "title": "Net Revenue",
+      "type": "integer"
+     },
+     "paying_customers": {
+      "title": "Paying Customers",
+      "type": "integer"
+     },
+     "payments": {
+      "title": "Payments",
+      "type": "integer"
+     },
+     "refund_count": {
+      "title": "Refund Count",
+      "type": "integer"
+     },
+     "refunds": {
+      "title": "Refunds",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "gross_revenue",
+     "refunds",
+     "net_revenue",
+     "payments",
+     "refund_count",
+     "paying_customers",
+     "avg_revenue_per_customer",
+     "expenses",
+     "net_profit"
+    ],
+    "title": "Totals",
+    "type": "object"
+   },
+   "TransactionDetailOut": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "customer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TxCustomer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "external_id": {
+      "title": "External Id",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "metadata": {
+      "additionalProperties": true,
+      "title": "Metadata",
+      "type": "object"
+     },
+     "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+     },
+     "plan_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Plan Name"
+     },
+     "product_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Name"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "subscription_external_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Subscription External Id"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "external_id",
+     "type",
+     "status",
+     "amount_cents",
+     "currency",
+     "occurred_at",
+     "source",
+     "product_name",
+     "description",
+     "customer",
+     "metadata",
+     "plan_name",
+     "subscription_external_id"
+    ],
+    "title": "TransactionDetailOut",
+    "type": "object"
+   },
+   "TransactionOut": {
+    "properties": {
+     "amount_cents": {
+      "title": "Amount Cents",
+      "type": "integer"
+     },
+     "currency": {
+      "title": "Currency",
+      "type": "string"
+     },
+     "customer": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/TxCustomer"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "description": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Description"
+     },
+     "external_id": {
+      "title": "External Id",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "occurred_at": {
+      "format": "date-time",
+      "title": "Occurred At",
+      "type": "string"
+     },
+     "product_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product Name"
+     },
+     "source": {
+      "title": "Source",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "type": {
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "external_id",
+     "type",
+     "status",
+     "amount_cents",
+     "currency",
+     "occurred_at",
+     "source",
+     "product_name",
+     "description",
+     "customer"
+    ],
+    "title": "TransactionOut",
+    "type": "object"
+   },
+   "TransactionPage": {
+    "properties": {
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/TransactionOut"
+      },
+      "title": "Items",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "items",
+     "next_cursor"
+    ],
+    "title": "TransactionPage",
+    "type": "object"
+   },
+   "TxCustomer": {
+    "properties": {
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "email"
+    ],
+    "title": "TxCustomer",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "WorkspaceCreate": {
+    "properties": {
+     "name": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "WorkspaceCreate",
+    "type": "object"
+   },
+   "WorkspaceOut": {
+    "properties": {
+     "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+     },
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "role",
+     "is_demo",
+     "created_at"
+    ],
+    "title": "WorkspaceOut",
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "HTTPBearer": {
+    "scheme": "bearer",
+    "type": "http"
+   }
+  }
+ },
+ "info": {
+  "title": "ORBIT API",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/healthz": {
+   "get": {
+    "operationId": "healthz_healthz_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Healthz",
+    "tags": [
+     "system"
+    ]
+   }
+  },
+  "/webhooks/stripe": {
+   "post": {
+    "operationId": "stripe_connect_webhook_webhooks_stripe_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Stripe Connect Webhook",
+    "tags": [
+     "webhooks"
+    ]
+   }
+  },
+  "/webhooks/stripe-platform": {
+   "post": {
+    "operationId": "stripe_platform_webhook_webhooks_stripe_platform_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Stripe Platform Webhook",
+    "tags": [
+     "webhooks"
+    ]
+   }
+  },
+  "/workspaces": {
+   "get": {
+    "operationId": "list_workspaces_workspaces_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/WorkspaceOut"
+         },
+         "title": "Response List Workspaces Workspaces Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Workspaces",
+    "tags": [
+     "workspaces"
+    ]
+   },
+   "post": {
+    "operationId": "create_workspace_workspaces_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WorkspaceCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkspaceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Workspace",
+    "tags": [
+     "workspaces"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}": {
+   "get": {
+    "operationId": "get_workspace_workspaces__workspace_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WorkspaceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Workspace",
+    "tags": [
+     "workspaces"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/customers": {
+   "get": {
+    "operationId": "list_customers_workspaces__workspace_id__customers_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "active",
+          "trialing",
+          "past_due",
+          "unpaid",
+          "paused",
+          "incomplete",
+          "canceled",
+          "none"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "description": "cents, in `currency`",
+      "in": "query",
+      "name": "min_spend",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "cents, in `currency`",
+       "title": "Min Spend"
+      }
+     },
+     {
+      "in": "query",
+      "name": "max_spend",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "minimum": 0,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Max Spend"
+      }
+     },
+     {
+      "in": "query",
+      "name": "inactive_days",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maximum": 3650,
+         "minimum": 1,
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Inactive Days"
+      }
+     },
+     {
+      "in": "query",
+      "name": "has_purchases",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Has Purchases"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sort",
+      "required": false,
+      "schema": {
+       "default": "created",
+       "enum": [
+        "name",
+        "email",
+        "first_purchase",
+        "spend",
+        "purchases",
+        "last_activity",
+        "created"
+       ],
+       "title": "Sort",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "order",
+      "required": false,
+      "schema": {
+       "default": "desc",
+       "enum": [
+        "asc",
+        "desc"
+       ],
+       "title": "Order",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Money figures only; people counts ignore currency",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Money figures only; people counts ignore currency",
+       "title": "Currency"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 100000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CustomerPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Customers",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/customers/growth": {
+   "get": {
+    "description": "New customers, subscribers lost (anyone whose last running subscription ended in that bucket) and the running total.",
+    "operationId": "customer_growth_workspaces__workspace_id__customers_growth_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "interval",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "day",
+          "week",
+          "month"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Interval"
+      }
+     },
+     {
+      "description": "First day, YYYY-MM-DD (UTC)",
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "First day, YYYY-MM-DD (UTC)",
+       "title": "From"
+      }
+     },
+     {
+      "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GrowthOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Customer Growth",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/customers/new-vs-returning": {
+   "get": {
+    "description": "Paying customers per bucket, split into people buying for the first time and people who bought before.",
+    "operationId": "new_vs_returning_workspaces__workspace_id__customers_new_vs_returning_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "interval",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "day",
+          "week",
+          "month"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Interval"
+      }
+     },
+     {
+      "description": "First day, YYYY-MM-DD (UTC)",
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "First day, YYYY-MM-DD (UTC)",
+       "title": "From"
+      }
+     },
+     {
+      "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/NewReturningOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "New Vs Returning",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/customers/retention": {
+   "get": {
+    "operationId": "retention_workspaces__workspace_id__customers_retention_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "months",
+      "required": false,
+      "schema": {
+       "default": 12,
+       "maximum": 24,
+       "minimum": 2,
+       "title": "Months",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RetentionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Retention",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/customers/segments": {
+   "get": {
+    "operationId": "customer_segments_workspaces__workspace_id__customers_segments_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "by",
+      "required": false,
+      "schema": {
+       "default": "status",
+       "enum": [
+        "status",
+        "value"
+       ],
+       "title": "By",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Money figures only; people counts ignore currency",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Money figures only; people counts ignore currency",
+       "title": "Currency"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SegmentsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Customer Segments",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/customers/summary": {
+   "get": {
+    "operationId": "customer_summary_workspaces__workspace_id__customers_summary_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "compare",
+      "required": false,
+      "schema": {
+       "default": "previous_period",
+       "enum": [
+        "previous_period",
+        "previous_year",
+        "none"
+       ],
+       "title": "Compare",
+       "type": "string"
+      }
+     },
+     {
+      "description": "Money figures only; people counts ignore currency",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Money figures only; people counts ignore currency",
+       "title": "Currency"
+      }
+     },
+     {
+      "description": "First day, YYYY-MM-DD (UTC)",
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "First day, YYYY-MM-DD (UTC)",
+       "title": "From"
+      }
+     },
+     {
+      "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CustomerSummaryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Customer Summary",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/customers/{customer_id}": {
+   "get": {
+    "description": "Profile with subscriptions, the latest 20 transactions (page further with GET /revenue/transactions?customer_id=) and activity.",
+    "operationId": "customer_profile_workspaces__workspace_id__customers__customer_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Customer Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CustomerProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Customer Profile",
+    "tags": [
+     "customers"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/expenses": {
+   "get": {
+    "operationId": "list_expenses_workspaces__workspace_id__expenses_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "category",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 60,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Category"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 100,
+       "maximum": 500,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ExpenseOut"
+         },
+         "title": "Response List Expenses Workspaces  Workspace Id  Expenses Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Expenses",
+    "tags": [
+     "revenue"
+    ]
+   },
+   "post": {
+    "operationId": "create_expense_workspaces__workspace_id__expenses_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExpenseCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ExpenseOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Expense",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/expenses/{expense_id}": {
+   "delete": {
+    "operationId": "remove_expense_workspaces__workspace_id__expenses__expense_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "expense_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Expense Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Remove Expense",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/integrations": {
+   "get": {
+    "operationId": "list_integrations_workspaces__workspace_id__integrations_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/IntegrationOut"
+         },
+         "title": "Response List Integrations Workspaces  Workspace Id  Integrations Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Integrations",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/integrations/stripe/connect": {
+   "post": {
+    "operationId": "start_stripe_connect_workspaces__workspace_id__integrations_stripe_connect_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ConnectOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start Stripe Connect",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/integrations/{integration_id}": {
+   "delete": {
+    "description": "Disconnects (stops syncing). With ?delete_data=true, also erases everything imported from this account.",
+    "operationId": "disconnect_workspaces__workspace_id__integrations__integration_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "integration_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Integration Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "delete_data",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Delete Data",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Disconnect",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/integrations/{integration_id}/sync": {
+   "post": {
+    "operationId": "manual_sync_workspaces__workspace_id__integrations__integration_id__sync_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "integration_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Integration Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Manual Sync",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/integrations/{integration_id}/sync-runs": {
+   "get": {
+    "operationId": "list_sync_runs_workspaces__workspace_id__integrations__integration_id__sync_runs_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "integration_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Integration Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SyncRunOut"
+         },
+         "title": "Response List Sync Runs Workspaces  Workspace Id  Integrations  Integration Id  Sync Runs Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Sync Runs",
+    "tags": [
+     "integrations"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/breakdown": {
+   "get": {
+    "operationId": "revenue_breakdown_workspaces__workspace_id__revenue_breakdown_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "by",
+      "required": false,
+      "schema": {
+       "default": "product",
+       "enum": [
+        "product",
+        "source",
+        "type"
+       ],
+       "title": "By",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 10,
+       "maximum": 50,
+       "minimum": 2,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     },
+     {
+      "description": "Revenue source, e.g. 'stripe'",
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 40,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Revenue source, e.g. 'stripe'",
+       "title": "Source"
+      }
+     },
+     {
+      "description": "Product name; 'Other' matches payments with no product",
+      "in": "query",
+      "name": "product",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Product name; 'Other' matches payments with no product",
+       "title": "Product"
+      }
+     },
+     {
+      "description": "First day, YYYY-MM-DD (UTC)",
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "First day, YYYY-MM-DD (UTC)",
+       "title": "From"
+      }
+     },
+     {
+      "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BreakdownOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revenue Breakdown",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/forecast": {
+   "get": {
+    "operationId": "revenue_forecast_workspaces__workspace_id__revenue_forecast_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "months",
+      "required": false,
+      "schema": {
+       "default": 3,
+       "maximum": 12,
+       "minimum": 1,
+       "title": "Months",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ForecastOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revenue Forecast",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/mrr": {
+   "get": {
+    "operationId": "current_mrr_workspaces__workspace_id__revenue_mrr_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MrrOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Current Mrr",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/mrr-history": {
+   "get": {
+    "operationId": "mrr_history_workspaces__workspace_id__revenue_mrr_history_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "months",
+      "required": false,
+      "schema": {
+       "default": 12,
+       "maximum": 36,
+       "minimum": 1,
+       "title": "Months",
+       "type": "integer"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MrrHistoryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Mrr History",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/status": {
+   "get": {
+    "operationId": "revenue_status_workspaces__workspace_id__revenue_status_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revenue Status",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/summary": {
+   "get": {
+    "operationId": "revenue_summary_workspaces__workspace_id__revenue_summary_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "compare",
+      "required": false,
+      "schema": {
+       "default": "previous_period",
+       "enum": [
+        "previous_period",
+        "previous_year",
+        "none"
+       ],
+       "title": "Compare",
+       "type": "string"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     },
+     {
+      "description": "Revenue source, e.g. 'stripe'",
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 40,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Revenue source, e.g. 'stripe'",
+       "title": "Source"
+      }
+     },
+     {
+      "description": "Product name; 'Other' matches payments with no product",
+      "in": "query",
+      "name": "product",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Product name; 'Other' matches payments with no product",
+       "title": "Product"
+      }
+     },
+     {
+      "description": "First day, YYYY-MM-DD (UTC)",
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "First day, YYYY-MM-DD (UTC)",
+       "title": "From"
+      }
+     },
+     {
+      "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SummaryOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revenue Summary",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/timeseries": {
+   "get": {
+    "description": "Zero-filled buckets. Monthly buckets give month-by-month comparison; growth_pct is bucket-over-bucket.",
+    "operationId": "revenue_timeseries_workspaces__workspace_id__revenue_timeseries_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "interval",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "day",
+          "week",
+          "month"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Interval"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     },
+     {
+      "description": "Revenue source, e.g. 'stripe'",
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 40,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Revenue source, e.g. 'stripe'",
+       "title": "Source"
+      }
+     },
+     {
+      "description": "Product name; 'Other' matches payments with no product",
+      "in": "query",
+      "name": "product",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Product name; 'Other' matches payments with no product",
+       "title": "Product"
+      }
+     },
+     {
+      "description": "First day, YYYY-MM-DD (UTC)",
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "First day, YYYY-MM-DD (UTC)",
+       "title": "From"
+      }
+     },
+     {
+      "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "date",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Last day, YYYY-MM-DD (UTC), inclusive",
+       "title": "To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TimeseriesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revenue Timeseries",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/transactions": {
+   "get": {
+    "description": "Newest first. Pass next_cursor back as `cursor` for the next page.",
+    "operationId": "list_transactions_workspaces__workspace_id__revenue_transactions_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "from",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "to",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "To"
+      }
+     },
+     {
+      "in": "query",
+      "name": "type",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "payment",
+          "refund"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Type"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "pending",
+          "succeeded",
+          "failed"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+      "in": "query",
+      "name": "currency",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "pattern": "^[A-Za-z]{3}$",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "ISO currency. Defaults to the workspace's biggest. Currencies are never mixed.",
+       "title": "Currency"
+      }
+     },
+     {
+      "description": "Revenue source, e.g. 'stripe'",
+      "in": "query",
+      "name": "source",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 40,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Revenue source, e.g. 'stripe'",
+       "title": "Source"
+      }
+     },
+     {
+      "description": "Product name; 'Other' matches payments with no product",
+      "in": "query",
+      "name": "product",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Product name; 'Other' matches payments with no product",
+       "title": "Product"
+      }
+     },
+     {
+      "in": "query",
+      "name": "customer_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "format": "uuid",
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Customer Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 200,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionPage"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Transactions",
+    "tags": [
+     "revenue"
+    ]
+   }
+  },
+  "/workspaces/{workspace_id}/revenue/transactions/{tx_id}": {
+   "get": {
+    "operationId": "transaction_detail_workspaces__workspace_id__revenue_transactions__tx_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "tx_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Tx Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "workspace_id",
+      "required": true,
+      "schema": {
+       "format": "uuid",
+       "title": "Workspace Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TransactionDetailOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Transaction Detail",
+    "tags": [
+     "revenue"
+    ]
+   }
+  }
+ }
+}

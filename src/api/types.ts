@@ -1,0 +1,27 @@
+import type { components } from "./schema";
+
+type S = components["schemas"];
+export type Workspace = S["WorkspaceOut"];
+export type Integration = S["IntegrationOut"];
+export type SyncRun = S["SyncRunOut"];
+export type RevenueSummary = S["SummaryOut"];
+export type RevenueStatus = S["StatusOut"];
+export type Timeseries = S["TimeseriesOut"];
+export type SeriesPoint = S["SeriesPoint"];
+export type Breakdown = S["BreakdownOut"];
+export type Mrr = S["MrrOut"];
+export type MrrHistory = S["MrrHistoryOut"];
+export type Forecast = S["ForecastOut"];
+export type Transaction = S["TransactionOut"];
+export type TransactionDetail = S["TransactionDetailOut"];
+export type TransactionPage = S["TransactionPage"];
+export type Expense = S["ExpenseOut"];
+export type ExpenseCreate = S["ExpenseCreate"];
+export type CustomerSummary = S["CustomerSummaryOut"];
+export type CustomerGrowth = S["GrowthOut"];
+export type NewVsReturning = S["NewReturningOut"];
+export type Retention = S["RetentionOut"];
+export type Segments = S["SegmentsOut"];
+export type CustomerPage = S["CustomerPage"];
+export type CustomerRow = S["CustomerRow"];
+export type CustomerProfile = S["CustomerProfileOut"];

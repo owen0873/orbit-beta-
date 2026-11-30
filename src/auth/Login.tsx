@@ -1,0 +1,39 @@
+import { useState } from "react";
+import { useAuth } from "./AuthProvider";
+import { supabaseConfigured } from "./supabase";
+import { Banner, Button, Field } from "../components/ui";
+
+export function Login() {
+  const { signIn, signUp } = useAuth();
+  const [mode, setMode] = useState<"in" | "up">("in");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true); setMsg(null);
+    setMsg(await (mode === "in" ? signIn(email, password) : signUp(email, password)));
+    setBusy(false);
+  }
+
+  return (
+    <div className="login">
+      <form className="card login-card" onSubmit={submit}>
+        <div className="brand" style={{ padding: 0 }}><span className="brand-mark"><i /></span>ORBIT</div>
+        <div><h2>{mode === "in" ? "Sign in" : "Create your account"}</h2><p className="muted">Revenue, customer and engineering intelligence in one place.</p></div>
+        {!supabaseConfigured && (
+          <Banner kind="bad">Sign-in isn't configured. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env.local</code>, or use <code>VITE_DEV_TOKEN</code> locally.</Banner>
+        )}
+        <Field label="Email">{(id) => <input id={id} className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
+        <Field label="Password">{(id) => <input id={id} className="input" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
+        {msg && <p className={msg.startsWith("Check your email") ? "muted" : "neg"} role="alert">{msg}</p>}
+        <Button variant="primary" type="submit" loading={busy} disabled={!supabaseConfigured}>{mode === "in" ? "Sign in" : "Sign up"}</Button>
+        <button type="button" className="btn ghost sm" onClick={() => { setMode(mode === "in" ? "up" : "in"); setMsg(null); }}>
+          {mode === "in" ? "No account? Sign up" : "Have an account? Sign in"}
+        </button>
+      </form>
+    </div>
+  );
+}
