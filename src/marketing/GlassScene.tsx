@@ -1,12 +1,12 @@
 /**
- * The four glass 3D models: twisted chrome ring, glass pie, glass lenses and a chrome knot.
+ * The three glass 3D models: twisted chrome ring, glass pie and a chrome knot.
  * Plain three.js, loaded lazily so signed-in users never download it. No external images: each model gets
  * its own colourful reflection map painted on a canvas, which is where most of the look comes from.
  */
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export type SceneKind = "ring" | "pie" | "discs" | "knot";
+export type SceneKind = "ring" | "pie" | "knot";
 
 type Rgb = [number, number, number];
 type Blob = { x: number; y: number; rx: number; ry: number; c: Rgb; a?: number };
@@ -51,15 +51,6 @@ const SKY: Record<SceneKind, Sky> = {
       { x: 0.64, y: 0.64, rx: 0.1, ry: 0.14, c: [210, 140, 255] }, { x: 0.78, y: 0.6, rx: 0.08, ry: 0.14, c: [110, 255, 235] },
       { x: 0.92, y: 0.64, rx: 0.1, ry: 0.14, c: [255, 150, 230] }, { x: 0.3, y: 0.82, rx: 0.14, ry: 0.1, c: [120, 170, 255] },
       { x: 0.7, y: 0.85, rx: 0.14, ry: 0.1, c: [255, 190, 240] }, { x: 0.45, y: 0.2, rx: 0.2, ry: 0.1, c: [60, 110, 230], a: 0.7 },
-    ],
-  },
-  discs: {
-    stops: [[0, "#ffe9ff"], [0.3, "#c36bff"], [0.55, "#6a22ff"], [0.8, "#e04cf0"], [1, "#4a1aa8"]],
-    blobs: [
-      { x: 0.1, y: 0.3, rx: 0.14, ry: 0.16, c: [255, 130, 245] }, { x: 0.35, y: 0.5, rx: 0.16, ry: 0.2, c: [50, 40, 255] },
-      { x: 0.6, y: 0.7, rx: 0.14, ry: 0.14, c: [255, 90, 235] }, { x: 0.8, y: 0.4, rx: 0.14, ry: 0.18, c: [90, 90, 255] },
-      { x: 0.5, y: 0.1, rx: 0.2, ry: 0.08, c: [255, 245, 255] }, { x: 0.95, y: 0.75, rx: 0.1, ry: 0.1, c: [120, 235, 255] },
-      { x: 0.25, y: 0.85, rx: 0.12, ry: 0.1, c: [255, 160, 250] }, { x: 0.7, y: 0.25, rx: 0.1, ry: 0.1, c: [255, 255, 255] },
     ],
   },
   knot: { stops: [[0, "#3a18d0"], [0.45, "#1a1280"], [1, "#0a0540"]], blobs: [] },
@@ -171,55 +162,6 @@ function buildPie() {
   };
 }
 
-/* ----------------------------------------------------------------- discs */
-/** A glass dish: thick rounded rim, shallow hollow in the middle. */
-function dishGeometry() {
-  const prof: [number, number][] = [
-    [0, -0.1], [0.55, -0.1], [0.9, -0.095], [0.975, -0.07], [1, -0.02], [0.995, 0.04], [0.965, 0.085], [0.915, 0.1], [0.86, 0.095], // outer wall and rim
-    [0.78, 0.06], [0.62, 0.0], [0.4, -0.04], [0.2, -0.06], [0, -0.065],                                                            // hollow
-  ];
-  const g = new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 112);
-  const col: number[] = []; const rim = new THREE.Color(0xfff0ff), body = new THREE.Color(0xb07aff), inner = new THREE.Color(0x8a3dff);
-  const n = prof.length;
-  for (let i = 0; i < g.getAttribute("position").count; i++) {
-    const j = i % n; const c = j <= 2 ? body : j <= 9 ? rim : inner;
-    col.push(c.r, c.g, c.b);
-  }
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  return g;
-}
-
-function buildDiscs() {
-  const group = new THREE.Group();
-  const centres: [number, number][] = [[260, 275], [300, 420], [340, 540], [400, 650], [480, 775], [585, 880], [720, 965], [887, 1022]];
-  const widths = [335, 310, 285, 255, 230, 200, 175, 150];
-  const geo = dishGeometry();
-  const mat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, vertexColors: true, metalness: 0.35, roughness: 0.1, envMapIntensity: 2.0,
-    iridescence: 0.9, iridescenceIOR: 1.5, iridescenceThicknessRange: [150, 700], clearcoat: 1, clearcoatRoughness: 0.05,
-  });
-  const items: { m: THREE.Mesh; base: THREE.Vector3 }[] = [];
-  centres.forEach(([x, y], i) => {
-    const r = widths[i] / 2 / 285;
-    const m = new THREE.Mesh(geo, mat); m.scale.setScalar(r);
-    const base = new THREE.Vector3((x - 520) / 285, -(y - 610) / 285, i * 0.2);
-    m.position.copy(base); group.add(m); items.push({ m, base });
-  });
-  return {
-    group, dispose: () => { geo.dispose(); mat.dispose(); },
-    update: (t: number, px: number, py: number) => {
-      items.forEach(({ m, base }, i) => {
-        const w = t * 1.5 - i * 0.55;                                       // a wave runs down the line
-        m.rotation.x = 0.85 + Math.sin(w) * 0.18 + py * 0.12;                // tip
-        m.rotation.z = -0.22 + Math.cos(w * 0.7) * 0.12 + px * 0.1;         // lean
-        m.position.y = base.y + Math.sin(w) * 0.1;                          // lift
-        m.position.x = base.x + Math.cos(w * 0.8) * 0.05;
-      });
-      group.rotation.z = Math.sin(t * 0.4) * 0.03;
-    },
-  };
-}
-
 /* ------------------------------------------------------------------ knot */
 /** A twisted chrome rope tied in a trefoil knot: same finish as the ring, smaller and denser. */
 function knotGeometry(segs = 420, tube = 84, r = 0.36, lobes = 5, twists = 9, depth = 0.16) {
@@ -268,10 +210,9 @@ function buildKnot() {
 const LIGHTS: Record<SceneKind, { ambient: [number, number]; key: [number, number, [number, number, number]] }> = {
   ring: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
   pie: { ambient: [0xffffff, 0.6], key: [0xfff0ff, 0.9, [-3, 5, 4]] },
-  discs: { ambient: [0xffe8ff, 0.5], key: [0xffe6ff, 0.9, [-3, 4, 5]] },
   knot: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
 };
-const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, discs: 7.8, knot: 7.4 };
+const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, knot: 7.4 };
 
 export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -289,7 +230,7 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     const scene = new THREE.Scene();
     scene.environment = makeEnvironment(renderer, SKY[kind === "knot" ? "ring" : kind]);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60); camera.position.set(0, 0, CAMERA_Z[kind]);
-    const obj = kind === "ring" ? buildRing() : kind === "pie" ? buildPie() : kind === "discs" ? buildDiscs() : buildKnot();
+    const obj = kind === "ring" ? buildRing() : kind === "pie" ? buildPie() : buildKnot();
     scene.add(obj.group);
     const L = LIGHTS[kind];
     scene.add(new THREE.AmbientLight(L.ambient[0], L.ambient[1]));

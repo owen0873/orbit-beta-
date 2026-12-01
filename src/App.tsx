@@ -7,7 +7,7 @@ import { RevenuePage } from "./features/revenue/RevenuePage";
 import { CustomersPage } from "./features/customers/CustomersPage";
 import { IntegrationsPage } from "./features/integrations/IntegrationsPage";
 import { Spinner } from "./components/ui";
-import { About, Features, HowItWorks, Landing } from "./marketing/Pages";
+import { Landing } from "./marketing/Pages";
 
 export function App() {
   const { status } = useAuth();
@@ -15,9 +15,9 @@ export function App() {
   if (status === "signed-out") return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/how-it-works" element={<HowItWorks />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/features" element={<Features />} />
+      <Route path="/how-it-works" element={<Navigate to="/#how" replace />} />
+      <Route path="/features" element={<Navigate to="/#offers" replace />} />
+      <Route path="/about" element={<Navigate to="/" replace />} />
       <Route path="/login" element={<Login initialMode="in" />} />
       <Route path="/signup" element={<Login initialMode="up" />} />
       <Route path="*" element={<Navigate to="/" replace />} />
@@ -26,9 +26,9 @@ export function App() {
   return (
     <Routes>
       <Route path="/" element={<WorkspaceRedirect />} />
-      <Route path="/how-it-works" element={<HowItWorks />} />
-      <Route path="/about" element={<About />} />
-      <Route path="/features" element={<Features />} />
+      <Route path="/how-it-works" element={<Navigate to="/" replace />} />
+      <Route path="/about" element={<Navigate to="/" replace />} />
+      <Route path="/features" element={<Navigate to="/" replace />} />
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/signup" element={<Navigate to="/" replace />} />
       {/* Stripe sends people back to /integrations?stripe=connected without a workspace id */}
