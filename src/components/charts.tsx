@@ -109,8 +109,8 @@ export function PartsChart({ rows, fmt, settings, centerLabel, ariaLabel }: { ro
 export interface CardStatus { loading?: boolean; error?: unknown; onRetry?: () => void; empty?: boolean; emptyTitle?: string; emptyText?: ReactNode; emptyAction?: ReactNode }
 
 /** Card chrome + the customise panel. `children` receives the live settings. */
-export function ChartCard({ ws, id, title, sub, types, defaults, series, parts, extra, status, children }: {
-  ws: string; id: string; title: string; sub?: ReactNode; types: ChartType[]; defaults?: Partial<ChartSettings>;
+export function ChartCard({ ws, id, title, sub, types, defaults, series, parts, extra, status, square, children }: {
+  square?: boolean; ws: string; id: string; title: string; sub?: ReactNode; types: ChartType[]; defaults?: Partial<ChartSettings>;
   series?: SeriesDef[]; parts?: string[]; extra?: ReactNode; status: CardStatus; children: (s: ChartSettings) => ReactNode;
 }) {
   const { settings, update, reset, isCustom } = useChartSettings(ws, id, types, defaults);
@@ -122,7 +122,7 @@ export function ChartCard({ ws, id, title, sub, types, defaults, series, parts, 
 
   const customise = (
     <Popover label={`Customise ${title}`} trigger={({ open, toggle }) => (
-      <button className={cx("btn sm", isCustom && "ghost")} onClick={toggle} aria-expanded={open} aria-label={`Customise ${title}`} style={isCustom ? { color: "var(--accent)" } : undefined}><IconSliders /> Customise</button>
+      <button className={cx("btn sm cust-btn", isCustom && "ghost")} onClick={toggle} aria-expanded={open} aria-label={`Customise ${title}`} style={isCustom ? { color: "var(--accent)" } : undefined}><IconSliders /> Customise</button>
     )}>
       <div><h4>Chart type</h4><Segmented<ChartType> label="Chart type" value={settings.type} onChange={(type) => update({ type })} options={types.map((t) => ({ id: t, label: TYPE_LABEL[t] }))} /></div>
       {isTime && (settings.type === "area" || settings.type === "line") && <div><h4>Line style</h4><Segmented label="Line style" value={settings.curve} onChange={(curve) => update({ curve })} options={[{ id: "smooth", label: "Smooth" }, { id: "linear", label: "Straight" }, { id: "step", label: "Step" }]} /></div>}
@@ -142,7 +142,7 @@ export function ChartCard({ ws, id, title, sub, types, defaults, series, parts, 
 
   const pal = paletteById(settings.palette).colors;
   return (
-    <Card title={title} sub={sub} actions={<>{extra}{customise}</>}>
+    <Card title={title} sub={sub} className={square ? undefined : "chart-card"} actions={<>{extra}{customise}</>}>
       {body}
       {showLegend && (
         <div className="chart-legend" style={{ padding: "12px 0 0" }}>

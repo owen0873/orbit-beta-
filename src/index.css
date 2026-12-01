@@ -299,3 +299,8 @@ html { scroll-behavior: smooth; } .m-page [id] { scroll-margin-top: 20px; }
 
 /* square controls inside card headers and popovers, to match the revenue filter bar */
 .card-head .input, .card-head .select, .card-head .seg, .card-head .seg button, .pop .input, .pop .select, .pop .seg, .pop .seg button { border-radius: 0; }
+
+/* chart cards: slightly rounded; the customise button and panel stay square */
+.card.chart-card { border-radius: 12px; }
+.cust-btn, .pop .btn, .pop .swatch { border-radius: 0; }
+.pop .swatch i { border-radius: 0; }

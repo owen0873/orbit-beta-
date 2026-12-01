@@ -68,7 +68,7 @@ export function CustomersPage() {
 
       <div className="grid g2">
         <RetentionCard data={retention.data} loading={retention.isLoading} error={retention.error} onRetry={() => retention.refetch()} noData={noData} />
-        <ChartCard ws={ws} id="cust-segments" title="Segments" sub={segBy === "status" ? "By subscription status" : "By lifetime spend"} types={["donut", "hbar"]} parts={segments.data?.segments.map((x) => x.label)}
+        <ChartCard square ws={ws} id="cust-segments" title="Segments" sub={segBy === "status" ? "By subscription status" : "By lifetime spend"} types={["donut", "hbar"]} parts={segments.data?.segments.map((x) => x.label)}
           extra={<Segmented label="Segment by" value={segBy} onChange={setSegBy} options={[{ id: "status", label: "Status" }, { id: "value", label: "Value" }]} />}
           status={{ loading: !ready || segments.isLoading, error: segments.error, onRetry: () => segments.refetch(), empty: noData || !segments.data?.segments.length, emptyTitle: "No segments yet" }}>
           {(st) => <PartsChart ariaLabel="Customer segments" rows={(segments.data?.segments ?? []).map((x) => ({ label: x.label, value: x.customers }))} fmt={(v) => `${int(v)} customers`} settings={st}
