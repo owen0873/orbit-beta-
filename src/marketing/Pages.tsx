@@ -1,15 +1,16 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 const GlassScene = lazy(() => import("./GlassScene"));
 
-function Nav() {
+function Nav({ current }: { current?: "dev" }) {
   return (
     <header className="m-nav">
-      <a href="#top" className="m-brand"><span className="brand-mark"><i /></span>ORBIT</a>
+      <Link to="/" className="m-brand"><span className="brand-mark"><i /></span>ORBIT</Link>
       <nav>
-        <a href="#how" className="m-link">How it works</a>
-        <a href="#offers" className="m-link">What we offer</a>
+        <Link to={{ pathname: "/", hash: "#how" }} className="m-link">How it works</Link>
+        <Link to={{ pathname: "/", hash: "#offers" }} className="m-link">What we offer</Link>
+        <Link to="/development" className={`m-link${current === "dev" ? " on" : ""}`}>Development</Link>
         <Link to="/signup" className="m-pill">Sign up</Link>
         <Link to="/login" className="m-pill">Log in</Link>
       </nav>
@@ -18,7 +19,7 @@ function Nav() {
 }
 
 function Foot() {
-  return <footer className="m-foot"><span>© ORBIT</span><a href="#how">How it works</a><a href="#offers">What we offer</a><Link to="/login">Log in</Link></footer>;
+  return <footer className="m-foot"><span>© ORBIT</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to="/development">Development</Link><Link to="/login">Log in</Link></footer>;
 }
 
 const steps = [
@@ -98,6 +99,12 @@ function Offers() {
 }
 
 export function Landing() {
+  const { hash } = useLocation();
+  useEffect(() => { // links from other pages arrive as /#how or /#offers
+    if (!hash) { window.scrollTo(0, 0); return; }
+    const id = window.setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" }), 80);
+    return () => window.clearTimeout(id);
+  }, [hash]);
   return (
     <div className="m-page" id="top">
       <Nav />
@@ -132,6 +139,115 @@ export function Landing() {
       </section>
 
       <Offers />
+      <Foot />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ development */
+const devOffers = [
+  { s: "planned", t: "Deployment timeline", d: "Every deploy from your GitHub Actions workflows on one timeline, with who shipped it, when, and whether it passed." },
+  { s: "planned", t: "Deploys beside revenue", d: "See each release marked on your revenue and customer charts, so \"what changed?\" has an answer you can point at." },
+  { s: "planned", t: "Delivery rhythm", d: "How often you ship and how long changes take to land, calculated from the deploys ORBIT records." },
+  { s: "live", t: "A foundation you can trust", d: "A standard Postgres database, row-level security on every table, workspace roles, and secret keys kept out of the browser." },
+];
+const devSteps = [
+  { n: "01", t: "Connect GitHub", d: "Add a workflow step to your repository that reports each deployment to your workspace." },
+  { n: "02", t: "ORBIT records deploys", d: "Each deploy becomes a record next to your revenue and customer data, in the same sealed workspace." },
+  { n: "03", t: "Read the impact", d: "Compare periods before and after a release and see what moved, on the charts you already use." },
+];
+const solid = [
+  "Your data lives in a standard Postgres database",
+  "Row-level security guards every table",
+  "Owner, admin and viewer roles per workspace",
+  "Secret keys never reach the browser",
+  "Every figure traces back to a record you can open",
+];
+
+function useInView<T extends HTMLElement>() {
+  const ref = useRef<T>(null); const [on, setOn] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); io.disconnect(); } }, { threshold: 0.25 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return [ref, on] as const;
+}
+
+/** An illustrative mock-up of the planned feature: deploys marked on a revenue line. Not real data. */
+function ImpactPreview() {
+  const [ref, on] = useInView<HTMLDivElement>();
+  const pts: [number, number][] = [[0, 210], [60, 200], [120, 205], [180, 170], [240, 176], [300, 150], [360, 158], [420, 118], [480, 124], [540, 96], [600, 104], [660, 70], [720, 60], [780, 48]];
+  const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(" ");
+  const pins = [{ x: 180, l: "Deploy A" }, { x: 420, l: "Deploy B" }, { x: 660, l: "Deploy C" }];
+  return (
+    <div ref={ref} className={`m-preview glass${on ? " in" : ""}`}>
+      <div className="m-preview-head"><span>Net revenue</span><span className="m-chip soon">Illustrative mock-up</span></div>
+      <svg viewBox="0 0 800 260" role="img" aria-label="Illustrative chart: a revenue line with three deploy markers">
+        <defs>
+          <linearGradient id="pv-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#a78bfa" stopOpacity=".45" /><stop offset="1" stopColor="#a78bfa" stopOpacity="0" /></linearGradient>
+          <linearGradient id="pv-line" x1="0" x2="1"><stop offset="0" stopColor="#6d7bff" /><stop offset="1" stopColor="#f472b6" /></linearGradient>
+        </defs>
+        {[60, 120, 180, 240].map((y) => <line key={y} x1="0" x2="800" y1={y} y2={y} className="pv-grid" />)}
+        <path d={`${line} L780 260 L0 260 Z`} fill="url(#pv-fill)" className="pv-area" />
+        <path d={line} fill="none" stroke="url(#pv-line)" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" pathLength={1} className="pv-line" />
+        {pins.map((p, i) => (
+          <g key={p.l} className="pv-pin" style={{ animationDelay: `${0.9 + i * 0.35}s` }}>
+            <line x1={p.x} x2={p.x} y1="30" y2="260" className="pv-drop" />
+            <circle cx={p.x} cy="30" r="9" className="pv-dot" />
+            <text x={p.x} y="14" textAnchor="middle" className="pv-label">{p.l}</text>
+          </g>
+        ))}
+      </svg>
+      <p className="m-note left">Shown to explain the planned feature. These are not real numbers.</p>
+    </div>
+  );
+}
+
+export function Development() {
+  return (
+    <div className="m-page" id="top">
+      <Nav current="dev" />
+      <section className="m-section m-split m-dev-hero">
+        <div>
+          <p className="m-eyebrow">Development</p>
+          <h1 className="m-h1">ship with the numbers in view</h1>
+          <p className="m-lead">Engineering and revenue usually live in different tools. ORBIT is being built to put them on one timeline, so every release can be read against what happened to the business.</p>
+          <div className="m-actions"><Link to="/signup" className="m-pill solid">Start free</Link><a href="#dev-offer" className="m-pill">What's coming</a></div>
+        </div>
+        <Suspense fallback={null}><GlassScene kind="gyro" className="m-canvas-gyro" /></Suspense>
+      </section>
+
+      <section id="dev-offer" className="m-section">
+        <p className="m-eyebrow">What we offer for development</p>
+        <h2 className="m-h2">from deploy to dollars</h2>
+        <div className="m-grid2 m-dev-grid">
+          {devOffers.map((o) => (
+            <article key={o.t} className="glass m-dev-card">
+              <span className={`m-chip ${o.s}`}>{o.s === "live" ? "Available now" : "Planned"}</span>
+              <h3>{o.t}</h3><p>{o.d}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="m-section m-split">
+        <div>
+          <p className="m-eyebrow">How it will work</p>
+          <h2 className="m-h2">three steps, no new dashboard to learn</h2>
+          <ol className="m-steps">{devSteps.map((s) => <li key={s.n}><span className="m-num">{s.n}</span><div><h3>{s.t}</h3><p>{s.d}</p></div></li>)}</ol>
+        </div>
+        <ImpactPreview />
+      </section>
+
+      <section className="m-section">
+        <div className="glass m-solid">
+          <div><p className="m-eyebrow">Available today</p><h2 className="m-h2" style={{ marginBottom: 0 }}>built on solid ground</h2></div>
+          <ul className="m-list">{solid.map((x) => <li key={x}>{x}</li>)}</ul>
+        </div>
+        <div className="m-actions center"><Link to="/signup" className="m-pill big">Create your workspace</Link></div>
+        <p className="m-note">Deployment tracking is in active planning and not yet available. Everything marked Available now works today.</p>
+      </section>
       <Foot />
     </div>
   );

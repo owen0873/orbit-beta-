@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export type SceneKind = "ring" | "pie" | "knot";
+export type SceneKind = "ring" | "pie" | "knot" | "gyro";
 
 type Rgb = [number, number, number];
 type Blob = { x: number; y: number; rx: number; ry: number; c: Rgb; a?: number };
@@ -54,6 +54,7 @@ const SKY: Record<SceneKind, Sky> = {
     ],
   },
   knot: { stops: [[0, "#3a18d0"], [0.45, "#1a1280"], [1, "#0a0540"]], blobs: [] },
+  gyro: { stops: [[0, "#3a18d0"], [0.45, "#1a1280"], [1, "#0a0540"]], blobs: [] },
 };
 
 /* ------------------------------------------------------------------ ring */
@@ -206,13 +207,41 @@ function buildKnot() {
   };
 }
 
+/* ------------------------------------------------------------------ gyro */
+/** Three nested chrome rings turning on different axes around a bright core, like a gyroscope. */
+function buildGyro() {
+  const group = new THREE.Group(); const geos: THREE.BufferGeometry[] = [];
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, metalness: 1, roughness: 0.15, envMapIntensity: 1.9,
+    iridescence: 0.55, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 520], clearcoat: 0.4, clearcoatRoughness: 0.08,
+  });
+  const core = new THREE.IcosahedronGeometry(0.5, 5); geos.push(core);
+  const coreMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, metalness: 0.2, roughness: 0.05, envMapIntensity: 2.6, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [200, 800] });
+  group.add(new THREE.Mesh(core, coreMat));
+  const spec: [number, number, number, number, number][] = [[2.15, 0.24, 5, 9, 0.2], [1.62, 0.22, 5, -7, 0.2], [1.12, 0.2, 4, 6, 0.2]]; // radius, tube, lobes, twists, ridge depth
+  const rings = spec.map(([R, r, lobes, twists, depth]) => {
+    const g = ringGeometry(R, r, r, 260, 56, lobes, twists, depth); geos.push(g);
+    const holder = new THREE.Group(); holder.add(new THREE.Mesh(g, mat)); group.add(holder); return holder;
+  });
+  return {
+    group, dispose: () => { geos.forEach((g) => g.dispose()); mat.dispose(); coreMat.dispose(); },
+    update: (t: number, px: number, py: number) => {
+      rings[0].rotation.set(t * 0.35, 0, 0.3);                  // each ring turns on its own axis
+      rings[1].rotation.set(0.4, t * 0.5, t * 0.15);
+      rings[2].rotation.set(t * 0.2, 0.3, t * 0.65);
+      group.rotation.y = px * 0.35 + Math.sin(t * 0.3) * 0.2; group.rotation.x = py * 0.25 + 0.15;
+    },
+  };
+}
+
 /* ------------------------------------------------------------- component */
 const LIGHTS: Record<SceneKind, { ambient: [number, number]; key: [number, number, [number, number, number]] }> = {
   ring: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
   pie: { ambient: [0xffffff, 0.6], key: [0xfff0ff, 0.9, [-3, 5, 4]] },
   knot: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
+  gyro: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
 };
-const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, knot: 7.4 };
+const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, knot: 7.4, gyro: 8.4 };
 
 export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -228,9 +257,9 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.environment = makeEnvironment(renderer, SKY[kind === "knot" ? "ring" : kind]);
+    scene.environment = makeEnvironment(renderer, SKY[kind === "knot" || kind === "gyro" ? "ring" : kind]);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60); camera.position.set(0, 0, CAMERA_Z[kind]);
-    const obj = kind === "ring" ? buildRing() : kind === "pie" ? buildPie() : buildKnot();
+    const obj = kind === "ring" ? buildRing() : kind === "pie" ? buildPie() : kind === "gyro" ? buildGyro() : buildKnot();
     scene.add(obj.group);
     const L = LIGHTS[kind];
     scene.add(new THREE.AmbientLight(L.ambient[0], L.ambient[1]));
