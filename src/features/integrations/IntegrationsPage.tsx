@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
+import { NEEDS_SERVER } from "../../api/client";
 import { useConnectStripe, useDisconnect, useIntegrations, useSyncIntegration, useSyncRuns } from "../../api/hooks";
 import type { Integration } from "../../api/types";
 import { useWorkspace } from "../../workspace/WorkspaceContext";
@@ -47,7 +48,7 @@ export function IntegrationsPage() {
       {workspace.is_demo && <Banner kind="demo">This is a <b>demo workspace</b>. Real integrations can't be connected here; create a new workspace for your business.</Banner>}
       {q.isLoading ? <Skeleton h={180} /> : q.isError ? <Card><ErrorState error={q.error} onRetry={() => q.refetch()} /></Card> : (
         <div className="stack">
-          <StripeCard ws={ws} integration={stripe} canManage={canManage} demo={workspace.is_demo} />
+          <StripeCard ws={ws} integration={stripe} canManage={canManage} />
           <div className="grid g11">
             <ComingSoon name="GitHub" desc="Deployment Intelligence: deployments, build duration, failures and repository activity from GitHub Actions." note="Backend stage 5" />
             <ComingSoon name="CRM (HubSpot, Salesforce…)" desc="Sync contacts and deals into the Customers view. The customer model is provider-agnostic, so this plugs in without changes." note="Planned" />
@@ -64,7 +65,7 @@ function ComingSoon({ name, desc, note }: { name: string; desc: string; note: st
   );
 }
 
-function StripeCard({ ws, integration, canManage, demo }: { ws: string; integration?: Integration; canManage: boolean; demo: boolean }) {
+function StripeCard({ ws, integration, canManage }: { ws: string; integration?: Integration; canManage: boolean }) {
   const connect = useConnectStripe(ws);
   const sync = useSyncIntegration(ws);
   const disconnect = useDisconnect(ws);
@@ -97,13 +98,13 @@ function StripeCard({ ws, integration, canManage, demo }: { ws: string; integrat
               <Button size="sm" variant="danger" disabled={!canManage} onClick={() => setConfirm(true)}>Disconnect</Button>
             </>
           ) : (
-            <Button variant="primary" onClick={start} loading={connect.isPending} disabled={!canManage || demo} title={!canManage ? "Only owners and admins can connect integrations" : undefined}>Connect Stripe</Button>
+            <Button variant="primary" onClick={start} loading={connect.isPending} disabled title={NEEDS_SERVER}>Connect Stripe</Button>
           )}
         </div>
       </div>
       {connect.isError && <p className="neg" role="alert" style={{ marginTop: 10 }}>{(connect.error as Error).message}</p>}
       {sync.isError && <p className="neg" role="alert" style={{ marginTop: 10 }}>{(sync.error as Error).message}</p>}
-      {!canManage && !active && <p className="faint" style={{ marginTop: 10 }}>Ask a workspace owner or admin to connect Stripe.</p>}
+      {!active && <p className="faint" style={{ marginTop: 10 }}>{NEEDS_SERVER}</p>}
       {integration?.last_error && integration.status !== "disconnected" && <Banner kind="bad"><b>Last error:</b> {integration.last_error}</Banner>}
 
       {active && (

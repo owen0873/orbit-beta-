@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useParams } from "react-router-dom";
-import { useCreateWorkspace, useWorkspaces } from "../api/hooks";
+import { useCreateDemoWorkspace, useCreateWorkspace, useWorkspaces } from "../api/hooks";
 import type { Workspace } from "../api/types";
 import { Button, EmptyState, ErrorState, Field, Spinner } from "../components/ui";
 
@@ -14,6 +14,18 @@ export function useWorkspace() {
   const v = useContext(WsCtx);
   if (!v) throw new Error("useWorkspace outside a workspace route");
   return v;
+}
+
+/** One click: a separate, read-only workspace with clearly labelled sample data so every chart has something to show. */
+export function DemoWorkspaceButton({ onCreated, label = "Explore with sample data" }: { onCreated?: (w: Workspace) => void; label?: string }) {
+  const demo = useCreateDemoWorkspace();
+  return (
+    <div className="stack" style={{ gap: 6 }}>
+      <Button loading={demo.isPending} onClick={() => demo.mutate(undefined, { onSuccess: (w) => onCreated?.(w) })}>{label}</Button>
+      {demo.isError && <p className="neg" role="alert">{(demo.error as Error).message}</p>}
+      <p className="faint" style={{ fontSize: 12.5 }}>Creates a separate demo workspace. Every number in it is invented and labelled as such.</p>
+    </div>
+  );
 }
 
 function FullPage({ children }: { children: React.ReactNode }) { return <div className="login"><div className="card login-card">{children}</div></div>; }
@@ -44,6 +56,8 @@ export function WorkspaceRedirect({ suffix = "revenue" }: { suffix?: string }) {
         <h2>Welcome to ORBIT</h2>
         <p className="muted">Create your first workspace to get started.</p>
         <CreateWorkspaceForm autoFocus onCreated={(w) => { remember(w.id); }} />
+        <hr style={{ border: 0, borderTop: "1px solid var(--line, #2a2e3a)", margin: "18px 0" }} />
+        <DemoWorkspaceButton onCreated={(w) => { remember(w.id); }} />
       </FullPage>
     );
   }

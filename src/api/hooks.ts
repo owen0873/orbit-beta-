@@ -20,6 +20,21 @@ export function useCreateWorkspace() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ["workspaces"] }),
   });
 }
+/** A separate workspace full of clearly labelled sample data (read-only, banner on every page). */
+export function useCreateDemoWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => post<T.Workspace>("/workspaces/demo"),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["workspaces"] }),
+  });
+}
+export function useDeleteDemoWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => del(`/workspaces/${id}`),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["workspaces"] }),
+  });
+}
 
 // ── integrations ─────────────────────────────────────────────
 export const useIntegrations = (ws: string) =>

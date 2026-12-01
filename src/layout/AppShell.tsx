@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
-import { useWorkspace, CreateWorkspaceForm } from "../workspace/WorkspaceContext";
+import { useWorkspace, CreateWorkspaceForm, DemoWorkspaceButton } from "../workspace/WorkspaceContext";
 import { Badge, Button, Modal } from "../components/ui";
 import { IconLogout, IconMenu, IconPlug, IconPlus, IconRevenue, IconRocket, IconUsers } from "../components/icons";
 
 export function AppShell() {
   const { workspace, workspaces } = useWorkspace();
-  const { email, signOut, isDevToken } = useAuth();
+  const { email, signOut } = useAuth();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -29,8 +29,7 @@ export function AppShell() {
         </nav>
         <div className="sidebar-foot">
           <div className="muted trunc" style={{ padding: "6px 12px", fontSize: 12.5 }} title={email ?? ""}>{email ?? "Signed in"}</div>
-          {!isDevToken && <button className="nav-item btn ghost" style={{ width: "100%", justifyContent: "flex-start" }} onClick={() => void signOut()}><IconLogout />Sign out</button>}
-          {isDevToken && <div className="faint" style={{ padding: "0 12px", fontSize: 11.5 }}>Dev token session</div>}
+          <button className="nav-item btn ghost" style={{ width: "100%", justifyContent: "flex-start" }} onClick={() => void signOut()}><IconLogout />Sign out</button>
         </div>
       </aside>
       <div className="main">
@@ -46,7 +45,9 @@ export function AppShell() {
         <Outlet />
       </div>
       <Modal open={creating} onClose={() => setCreating(false)} title="New workspace">
-        <CreateWorkspaceForm autoFocus onCreated={(w) => { setCreating(false); nav(`/${w.id}/integrations`); }} />
+        <CreateWorkspaceForm autoFocus onCreated={(w) => { setCreating(false); nav(`/${w.id}/revenue`); }} />
+        <hr style={{ border: 0, borderTop: "1px solid var(--line, #2a2e3a)", margin: "18px 0" }} />
+        <DemoWorkspaceButton onCreated={(w) => { setCreating(false); nav(`/${w.id}/revenue`); }} />
       </Modal>
     </div>
   );

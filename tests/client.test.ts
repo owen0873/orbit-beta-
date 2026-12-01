@@ -1,39 +1,57 @@
 import { afterEach, vi } from "vitest";
-import { ApiError, api, configureApi, qs } from "../src/api/client";
+import { ApiError, NEEDS_SERVER, api, configureApi, route, setRpc, toApiError } from "../src/api/client";
 
-const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
-afterEach(() => vi.unstubAllGlobals());
+const WS = "11111111-1111-4111-8111-111111111111";
+const ID = "22222222-2222-4222-8222-222222222222";
+afterEach(() => setRpc(null));
 
-describe("api client", () => {
-  it("builds query strings and skips empty values", () => {
-    expect(qs({ a: 1, b: undefined, c: "", d: null, e: "x y" })).toBe("?a=1&e=x+y");
-    expect(qs({})).toBe("");
+describe("route: request path -> database function", () => {
+  it("maps revenue endpoints, dropping empty filters", () => {
+    expect(route("GET", `/workspaces/${WS}/revenue/summary`, { from: "2026-01-01", to: "2026-01-31", compare: "previous_period", currency: "usd", source: "", product: undefined })).toEqual({
+      fn: "api_revenue_summary",
+      args: { p_ws: WS, p_from: "2026-01-01", p_to: "2026-01-31", p_compare: "previous_period", p_currency: "usd", p_source: null, p_product: null },
+    });
+    expect(route("GET", `/workspaces/${WS}/revenue/timeseries`, { interval: "week" }).fn).toBe("api_revenue_timeseries");
+    expect(route("GET", `/workspaces/${WS}/revenue/breakdown`, { by: "source" }).args).toMatchObject({ p_by: "source", p_limit: 10 });
+    expect(route("GET", `/workspaces/${WS}/revenue/transactions/${ID}`, {})).toEqual({ fn: "api_transaction", args: { p_ws: WS, p_id: ID } });
+    expect(route("GET", `/workspaces/${WS}/revenue/transactions`, { limit: 25, cursor: "abc" }).args).toMatchObject({ p_limit: 25, p_cursor: "abc" });
   });
-  it("sends the bearer token and parses JSON", async () => {
-    configureApi({ getToken: async () => "tok" });
-    const f = vi.fn().mockResolvedValue(json(200, { ok: true }));
-    vi.stubGlobal("fetch", f);
-    expect(await api("GET", "/x", { query: { from: "2026-01-01" } })).toEqual({ ok: true });
-    const [url, init] = f.mock.calls[0];
-    expect(url).toContain("/x?from=2026-01-01");
-    expect(init.headers.Authorization).toBe("Bearer tok");
+  it("maps customers, with the id route not swallowed by the list route", () => {
+    expect(route("GET", `/workspaces/${WS}/customers/${ID}`, {}).fn).toBe("api_customer");
+    expect(route("GET", `/workspaces/${WS}/customers/summary`, {}).fn).toBe("api_customer_summary");
+    expect(route("GET", `/workspaces/${WS}/customers`, { sort: "spend", order: "asc", limit: 25, offset: 50 }).args).toMatchObject({ p_sort: "spend", p_order: "asc", p_limit: 25, p_offset: 50 });
   });
-  it("turns FastAPI errors into readable messages", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(409, { detail: "A sync is already running" })));
-    await expect(api("POST", "/x")).rejects.toMatchObject({ status: 409, message: "A sync is already running" });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(422, { detail: [{ msg: "bad amount" }] })));
-    await expect(api("POST", "/x")).rejects.toThrow("bad amount");
+  it("maps writes", () => {
+    expect(route("POST", "/workspaces", {}, { name: "Acme" })).toEqual({ fn: "api_create_workspace", args: { p_name: "Acme" } });
+    expect(route("POST", "/workspaces/demo")).toEqual({ fn: "api_create_demo_workspace", args: {} });
+    expect(route("POST", `/workspaces/${WS}/expenses`, {}, { category: "Ads", amount_cents: 500, currency: "usd", incurred_on: "2026-01-02", note: "" }).args)
+      .toMatchObject({ p_category: "Ads", p_amount_cents: 500, p_note: null });
+    expect(route("DELETE", `/workspaces/${WS}/expenses/${ID}`)).toEqual({ fn: "api_delete_expense", args: { p_ws: WS, p_id: ID } });
+    expect(route("DELETE", `/workspaces/${WS}/integrations/${ID}`, { delete_data: true }).args).toMatchObject({ p_delete_data: true });
   });
-  it("reports an unreachable backend clearly and signals 401s", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("failed")));
-    await expect(api("GET", "/x")).rejects.toThrow(/Can't reach/);
+  it("says plainly that Stripe needs a server, and rejects unknown paths", () => {
+    expect(() => route("POST", `/workspaces/${WS}/integrations/stripe/connect`)).toThrow(NEEDS_SERVER);
+    expect(() => route("GET", "/nope")).toThrow(ApiError);
+  });
+});
+
+describe("errors", () => {
+  it("turns database error codes into HTTP-like statuses with readable messages", () => {
+    expect(toApiError({ code: "OR404", message: "Workspace not found" })).toMatchObject({ status: 404, message: "Workspace not found" });
+    expect(toApiError({ code: "OR409", message: "Demo workspaces can't be edited" })).toMatchObject({ status: 409 });
+    expect(toApiError({ code: "PGRST301", message: "JWT expired" })).toMatchObject({ status: 401 });
+    expect(toApiError({ code: "PGRST202", message: "Could not find the function public.api_x" }).message).toMatch(/0005_direct_api/);
+    expect(toApiError({ code: "42P01", message: 'relation "workspaces" does not exist' }).message).toMatch(/migrations/);
+    expect(toApiError({ message: "TypeError: Failed to fetch" })).toMatchObject({ status: 0 });
+  });
+  it("calls onUnauthorized on a 401", async () => {
     const un = vi.fn(); configureApi({ onUnauthorized: un });
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json(401, { detail: "Not authenticated" })));
-    await expect(api("GET", "/x")).rejects.toBeInstanceOf(ApiError);
+    setRpc(async () => { throw new ApiError(401, "expired"); });
+    await expect(api("GET", "/workspaces")).rejects.toBeInstanceOf(ApiError);
     expect(un).toHaveBeenCalled();
   });
-  it("handles 204", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 204 })));
-    expect(await api("DELETE", "/x")).toBeUndefined();
+  it("passes results through", async () => {
+    setRpc(async (fn, args) => ({ fn, args }));
+    expect(await api("GET", "/workspaces")).toEqual({ fn: "api_list_workspaces", args: {} });
   });
 });

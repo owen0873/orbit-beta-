@@ -24,7 +24,7 @@ export function Login() {
         <div className="brand" style={{ padding: 0 }}><span className="brand-mark"><i /></span>ORBIT</div>
         <div><h2>{mode === "in" ? "Sign in" : "Create your account"}</h2><p className="muted">Revenue, customer and engineering intelligence in one place.</p></div>
         {!supabaseConfigured && (
-          <Banner kind="bad">Sign-in isn't configured. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env.local</code>, or use <code>VITE_DEV_TOKEN</code> locally.</Banner>
+          <Banner kind="bad">Sign-in isn't configured. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env.local</code> (or in Vercel → Environment Variables).</Banner>
         )}
         <Field label="Email">{(id) => <input id={id} className="input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
         <Field label="Password">{(id) => <input id={id} className="input" type="password" autoComplete={mode === "in" ? "current-password" : "new-password"} required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
