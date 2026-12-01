@@ -7,7 +7,7 @@ import { IconSliders } from "./icons";
 import { PALETTES } from "../theme/palettes";
 
 export interface SeriesDef { key: string; label: string; color?: string; dash?: boolean }
-const AXIS = { stroke: "#5d6277", fontSize: 11.5 };
+const AXIS = { stroke: "rgba(255,255,255,.45)", fontSize: 11.5 };
 
 function Tip({ active, payload, label, fmt, series, labelFmt }: any) {
   if (!active || !payload?.length) return null;
@@ -43,11 +43,11 @@ export function SeriesChart({ data, xKey, xFmt, tipFmt, series, fmt, settings, a
   const common = { data, margin: { top: 8, right: 22, left: 4, bottom: 0 } };
   const axes = (
     <>
-      {settings.grid && <CartesianGrid stroke="#20232d" vertical={false} />}
-      <XAxis dataKey={xKey} tickFormatter={xFmt} {...AXIS} tickLine={false} axisLine={{ stroke: "#20232d" }} minTickGap={28} />
+      {settings.grid && <CartesianGrid stroke="rgba(255,255,255,.08)" strokeDasharray="3 6" vertical={false} />}
+      <XAxis dataKey={xKey} tickFormatter={xFmt} {...AXIS} tickLine={false} axisLine={{ stroke: "rgba(255,255,255,.1)" }} minTickGap={28} />
       <YAxis tickFormatter={(v) => fmt(v)} {...AXIS} tickLine={false} axisLine={false} width={64} />
-      <Tooltip content={<Tip fmt={fmt} series={series} labelFmt={tipFmt ?? xFmt} />} cursor={{ stroke: "#3a3f4f" }} />
-      <ReferenceLine y={0} stroke="#2c303d" />
+      <Tooltip content={<Tip fmt={fmt} series={series} labelFmt={tipFmt ?? xFmt} />} cursor={{ stroke: "rgba(167,139,250,.5)", strokeDasharray: "4 5" }} />
+      <ReferenceLine y={0} stroke="rgba(255,255,255,.18)" />
     </>
   );
   let chart: ReactNode;

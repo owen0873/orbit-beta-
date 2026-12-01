@@ -242,7 +242,7 @@ const LIGHTS: Record<SceneKind, { ambient: [number, number]; key: [number, numbe
   gyro: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
 };
 /** Bounding radius of models that must never be cropped by their box; the camera backs off until they fit. */
-const FIT: Partial<Record<SceneKind, number>> = { pie: 2.3, knot: 2.4, gyro: 2.7 };
+const FIT: Partial<Record<SceneKind, number>> = { ring: 2.3, pie: 2.3, knot: 2.4, gyro: 2.7 };
 const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, knot: 7.4, gyro: 8.4 };
 
 export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {

@@ -79,7 +79,7 @@ export function RevenuePage() {
         <Kpi label="ARR" loading={loading} value={s && money(s.mrr.arr_cents, cur, { compact: true })} foot="MRR × 12" />
         <Kpi label="Expenses" loading={loading} value={s && (s.current.expenses == null ? "—" : money(s.current.expenses, cur))} change={s?.change?.expenses} invert foot={s && s.current.expenses == null ? "Hidden while filtered" : "Logged manually"} />
         <Kpi label="Net profit" loading={loading} value={s && (s.current.net_profit == null ? "—" : money(s.current.net_profit, cur))} change={s?.change?.net_profit} foot="Net revenue − expenses" />
-        <Kpi label="Avg revenue / customer" loading={loading} value={s && money(s.current.avg_revenue_per_customer, cur)} foot={s && `${int(s.current.paying_customers)} paying customers`} change={s?.change?.paying_customers} />
+        <Kpi label="Revenue / customer" loading={loading} value={s && money(s.current.avg_revenue_per_customer, cur)} foot={s && `${int(s.current.paying_customers)} paying customers`} change={s?.change?.paying_customers} />
       </div>
 
       <div className="grid g2">
