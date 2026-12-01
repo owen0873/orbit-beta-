@@ -261,3 +261,19 @@ html { scroll-behavior: smooth; } .m-page [id] { scroll-margin-top: 20px; }
 .m-solid .m-eyebrow { margin-bottom: 12px; }
 @media (max-width: 900px) { .m-solid { grid-template-columns: 1fr; padding: 26px; gap: 22px; } .m-canvas-gyro { height: 420px; } .m-dev-hero { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { .m-preview.in .pv-line, .m-preview.in .pv-area, .m-preview.in .pv-pin { animation: none; stroke-dashoffset: 0; opacity: 1; } }
+
+/* connect bar: glass logos under the hero (one row; scrolls sideways when it doesn't fit) */
+.m-connect { position: relative; overflow: hidden; padding: 22px clamp(18px,4vw,48px); border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.015); }
+.m-connect::before { content: ""; position: absolute; left: 10%; right: 6%; top: 50%; height: 40px; transform: translateY(-50%); background: linear-gradient(90deg, rgba(60,80,255,.6), rgba(176,90,255,.55) 50%, rgba(244,114,182,.55)); filter: blur(34px); opacity: .75; pointer-events: none; }
+.m-connect-in { position: relative; max-width: 1344px; margin: 0 auto; display: flex; align-items: center; gap: 28px; }
+.m-connect-label { flex: none; margin: 0; color: #a78bfa; font: 600 11px var(--font-body); letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; }
+.m-logos { flex: 1; min-width: 0; display: flex; align-items: center; gap: clamp(30px, 4vw, 56px); list-style: none; margin: 0; padding: 10px 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgba(167,139,250,.45) transparent; -webkit-overflow-scrolling: touch; }
+.m-logos::-webkit-scrollbar { height: 6px; } .m-logos::-webkit-scrollbar-thumb { background: rgba(167,139,250,.4); border-radius: 6px; }
+.m-logo { flex: none; display: flex; align-items: center; transition: transform .25s; }
+.m-logo:first-child { margin-left: auto; } .m-logo:last-child { margin-right: auto; }
+.m-logo:hover { transform: translateY(-3px); }
+.m-logo svg { display: block; overflow: visible; filter: drop-shadow(0 2px 10px rgba(130,110,255,.45)); }
+.m-logo path { transition: fill .25s, stroke .25s; }
+.m-logo:hover path { fill: var(--tint); stroke: var(--tint); }
+@media (max-width: 700px) { .m-connect-in { flex-direction: column; align-items: stretch; gap: 8px; } .m-connect-label { text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .m-logo, .m-logo path { transition: none; } }

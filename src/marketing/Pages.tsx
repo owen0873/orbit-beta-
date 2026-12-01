@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 
+import { LOGOS } from "./logos";
 const GlassScene = lazy(() => import("./GlassScene"));
 
 function Nav() {
@@ -98,6 +99,36 @@ function Offers() {
   );
 }
 
+/** Thin glass-logo bar under the hero: the services ORBIT is built to connect to. Scrolls sideways when it doesn't fit. */
+function Connects() {
+  return (
+    <section className="m-connect" aria-label="Platforms ORBIT connects to">
+      <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
+        <defs>
+          <linearGradient id="logo-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#ffffff" stopOpacity=".95" />
+            <stop offset=".5" stopColor="#d9d2ff" stopOpacity=".5" />
+            <stop offset="1" stopColor="#ffffff" stopOpacity=".22" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <div className="m-connect-in">
+        <p className="m-connect-label">Connect ORBIT to</p>
+        <ul className="m-logos">
+          {LOGOS.map((l) => {
+            const [, , w, h] = l.vb.split(" ").map(Number);
+            return (
+              <li key={l.name} className="m-logo" style={{ ["--tint" as string]: l.tint }} title={l.name}>
+                <svg viewBox={l.vb} role="img" aria-label={l.name} style={{ width: w * l.k, height: h * l.k }}><path d={l.path} fill="url(#logo-glass)" stroke="rgba(255,255,255,.55)" strokeWidth=".25" /></svg>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 export function Landing() {
   const { hash, key } = useLocation();
   useEffect(() => { // nav links arrive as /#how, /#offers or /#development
@@ -114,6 +145,8 @@ export function Landing() {
         <p className="m-sub">One calm place for the numbers that run your business, kept honest by design.</p>
         <a href="#how" className="m-pill read">Read more <b>↓</b></a>
       </section>
+
+      <Connects />
 
       <section id="how" className="m-section m-split">
         <div>
