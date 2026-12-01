@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 
@@ -130,29 +130,37 @@ export function About() {
   );
 }
 
-const feats = [
-  { t: "Revenue you can trust", d: "Net revenue, recurring revenue, ARR, expenses and profit, compared with the previous period and broken down by product, source or type." },
-  { t: "Customers in focus", d: "See every customer, what they have paid and how long they stay, with retention laid out cohort by cohort." },
-  { t: "Charts that bend to you", d: "Choose the chart type, the grouping and the range. Your layout is remembered on your device." },
-  { t: "Workspaces and roles", d: "Keep each business in its own workspace and decide who can view, edit or administer it." },
-  { t: "Security first", d: "Row-level security guards every table, and secret keys never reach the browser." },
-  { t: "Honest about gaps", d: "Different currencies are never mixed, empty periods are shown as empty, and sample data is always labelled." },
+const offers = [
+  { t: "Revenue", d: "Net revenue, MRR, ARR, expenses and profit, compared with the previous period and broken down by product, source or type." },
+  { t: "Customers", d: "Every customer, what they have paid and how long they stay, with retention laid out cohort by cohort." },
+  { t: "Charts you shape", d: "Switch the chart type, grouping and range. ORBIT remembers your layout on your device." },
+  { t: "Workspaces & security", d: "A sealed workspace per business, with owner, admin and viewer roles and row-level security on every table." },
+  { t: "Sample company", d: "Explore a clearly labelled sample business with 14 months of history before you connect anything real." },
 ];
 
 export function Features() {
+  const [active, setActive] = useState(0);
+  const timer = useRef<number>(0);
+  const pick = (i: number, delay = 90) => { window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setActive(i), delay); };
+  useEffect(() => () => window.clearTimeout(timer.current), []);
   return (
     <div className="m-page">
       <Nav />
-      <section className="m-hero">
-        <Suspense fallback={null}><GlassScene kind="crystal" className="m-canvas" /></Suspense>
-        <h1 className="m-title m-title-sm"><span>built to be</span><span>believed</span></h1>
-        <a href="#feats" className="m-pill read">Read more <b>↓</b></a>
-      </section>
-      <section id="feats" className="m-section">
-        <p className="m-eyebrow">Features</p>
-        <h2 className="m-h2">what you get</h2>
-        <div className="m-grid3">{feats.map((f) => <article key={f.t} className="glass"><h3>{f.t}</h3><p>{f.d}</p></article>)}</div>
-        <div className="m-actions center"><Link to="/signup" className="m-pill solid big">Create your workspace</Link></div>
+      <section className="m-section m-offer">
+        <h1 className="m-offer-title">What ORBIT <b>offers</b></h1>
+        <p className="m-offer-lead">Revenue, customer and engineering intelligence in one calm place, built so every number can be traced back to a record you can open.</p>
+        <h2 className="m-offer-sub">Explore our solutions</h2>
+        <div className="m-tiles">
+          {offers.map((o, i) => (
+            <article key={o.t} className={`m-tile${i === active ? " on" : ""}`} tabIndex={0}
+              onMouseEnter={() => pick(i)} onFocus={() => pick(i, 0)} onClick={() => pick(i, 0)}>
+              {i === active && <div className="m-tile-model"><Suspense fallback={null}><GlassScene kind="knot" /></Suspense></div>}
+              <span className="m-plus" aria-hidden="true">+</span>
+              <div className="m-tile-body"><h3>{o.t}</h3><p>{o.d}</p></div>
+            </article>
+          ))}
+        </div>
+        <div className="m-actions center"><Link to="/signup" className="m-pill big">Create your workspace</Link></div>
       </section>
       <Foot />
     </div>

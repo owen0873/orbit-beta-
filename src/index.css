@@ -189,3 +189,28 @@ table.t { width: 100%; border-collapse: collapse; }
 .m-top .m-canvas-pie { height: 560px; }
 
 .m-pill.read b { display: inline-grid; place-items: center; width: 26px; height: 26px; margin: -4px -14px -4px 8px; border-radius: 50%; background: #0a0a2c; border: 1px solid rgba(139,110,255,.6); font-size: 13px; }
+
+/* ---- "what we offer" page ---- */
+.m-offer { padding-top: 120px; max-width: 1320px; }
+.m-offer-title { font: 400 clamp(46px,7.4vw,112px)/1 var(--font-body); letter-spacing: -.03em; margin: 0 0 30px; }
+.m-offer-title b { font-weight: 600; color: #c4a0ff; }
+.m-offer-lead { max-width: 640px; font-size: clamp(17px,1.8vw,24px); line-height: 1.5; color: rgba(255,255,255,.85); margin: 0 0 54px; }
+.m-offer-sub { font: 400 clamp(22px,2.4vw,34px) var(--font-body); margin: 0; letter-spacing: -.01em; }
+.m-tiles { display: flex; gap: 22px; align-items: flex-end; margin-top: 30px; min-height: 640px; }
+.m-tile { position: relative; flex: 1 1 0; min-width: 0; height: 380px; padding: 28px; border-radius: 34px; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; cursor: pointer; outline: none;
+  border: 1px solid rgba(139,110,255,.4); background: linear-gradient(180deg, rgba(110,80,255,.14), rgba(0,0,0,0) 45%), rgba(5,5,12,.7);
+  transition: height .55s cubic-bezier(.2,.8,.2,1), flex-grow .55s cubic-bezier(.2,.8,.2,1), border-color .3s, background .5s, transform .3s; }
+.m-tile:hover { transform: translateY(-4px); } .m-tile:focus-visible { border-color: #c4a0ff; }
+.m-tile.on { flex-grow: 1.7; height: 620px; border-color: rgba(170,140,255,.75); transform: none;
+  background: radial-gradient(110% 62% at 0% 0%, rgba(170,130,255,.95) 0%, rgba(90,48,210,.6) 26%, rgba(0,0,0,0) 64%), rgba(4,4,10,.95); box-shadow: 0 30px 90px rgba(100,60,255,.25); }
+.m-plus { position: absolute; top: 26px; right: 26px; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font: 300 34px/1 var(--font-body); color: #fff; border: 1px solid rgba(139,110,255,.65); background: radial-gradient(circle at 30% 25%, #4b2fd0, #0b0a30 70%); transition: opacity .3s, transform .4s; }
+.m-tile:hover .m-plus { transform: rotate(90deg); } .m-tile.on .m-plus { opacity: 0; transform: scale(.6); }
+.m-tile-model { position: absolute; top: 4px; right: -6px; width: 92%; aspect-ratio: 1; animation: m-pop .6s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+@keyframes m-pop { from { opacity: 0; transform: scale(.7) rotate(-12deg); } }
+.m-tile-model > div { width: 100%; height: 100%; }
+.m-tile-body { position: relative; z-index: 1; padding: 0 6px 8px; }
+.m-tile-body h3 { font: 500 clamp(20px,1.65vw,28px)/1.12 var(--font-body); margin: 0; letter-spacing: -.01em; }
+.m-tile-body p { margin: 0; max-height: 0; opacity: 0; overflow: hidden; color: rgba(255,255,255,.78); font-size: 15.5px; line-height: 1.55; transition: max-height .5s .1s, opacity .4s .15s, margin .4s; }
+.m-tile.on .m-tile-body p { max-height: 260px; opacity: 1; margin-top: 12px; }
+@media (max-width: 900px) { .m-tiles { flex-direction: column; align-items: stretch; min-height: 0; } .m-tile { height: 120px; justify-content: center; } .m-tile.on { height: 460px; justify-content: flex-end; } .m-plus { top: 31px; } }
+@media (prefers-reduced-motion: reduce) { .m-tile, .m-tile-model { transition: none; animation: none; } }

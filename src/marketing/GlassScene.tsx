@@ -1,12 +1,12 @@
 /**
- * The four glass 3D models: twisted chrome ring, glass pie, glass lenses and a faceted crystal.
+ * The four glass 3D models: twisted chrome ring, glass pie, glass lenses and a chrome knot.
  * Plain three.js, loaded lazily so signed-in users never download it. No external images: each model gets
  * its own colourful reflection map painted on a canvas, which is where most of the look comes from.
  */
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export type SceneKind = "ring" | "pie" | "discs" | "crystal";
+export type SceneKind = "ring" | "pie" | "discs" | "knot";
 
 type Rgb = [number, number, number];
 type Blob = { x: number; y: number; rx: number; ry: number; c: Rgb; a?: number };
@@ -62,15 +62,7 @@ const SKY: Record<SceneKind, Sky> = {
       { x: 0.25, y: 0.85, rx: 0.12, ry: 0.1, c: [255, 160, 250] }, { x: 0.7, y: 0.25, rx: 0.1, ry: 0.1, c: [255, 255, 255] },
     ],
   },
-  crystal: {
-    stops: [[0, "#fbeeff"], [0.25, "#c25bff"], [0.5, "#2418b0"], [0.75, "#6a2ad8"], [1, "#080340"]],
-    blobs: [
-      { x: 0.08, y: 0.4, rx: 0.1, ry: 0.3, c: [255, 255, 255] }, { x: 0.28, y: 0.28, rx: 0.12, ry: 0.16, c: [255, 80, 235] },
-      { x: 0.5, y: 0.55, rx: 0.18, ry: 0.25, c: [10, 10, 130] }, { x: 0.68, y: 0.5, rx: 0.08, ry: 0.12, c: [60, 230, 255] },
-      { x: 0.86, y: 0.35, rx: 0.14, ry: 0.2, c: [60, 90, 255] }, { x: 0.7, y: 0.82, rx: 0.14, ry: 0.12, c: [255, 130, 245] },
-      { x: 0.4, y: 0.85, rx: 0.1, ry: 0.1, c: [100, 240, 255] },
-    ],
-  },
+  knot: { stops: [[0, "#3a18d0"], [0.45, "#1a1280"], [1, "#0a0540"]], blobs: [] },
 };
 
 /* ------------------------------------------------------------------ ring */
@@ -228,42 +220,46 @@ function buildDiscs() {
   };
 }
 
-/* --------------------------------------------------------------- crystal */
-/** A frosted, faceted crystal: every face is a thin glass prism, so edges are bevelled and you see through to the far side. */
-function buildCrystal() {
-  const group = new THREE.Group(); const geos: THREE.BufferGeometry[] = []; const mats: THREE.Material[] = [];
-  const tints = [0xff8cf2, 0x9fb0ff, 0xffffff, 0xd7a3ff, 0x8fdcff, 0xffb8f0];
-  const glow = [0x050a40, 0x9a1f90, 0x050a40, 0x9a88c8, 0x1830b8, 0x050a40, 0x5a24c8, 0x1830b8, 0x9a88c8, 0x1a90b0];
-  const base = new THREE.IcosahedronGeometry(1.8, 0).toNonIndexed();
-  const pos = base.getAttribute("position"); const faces: { m: THREE.Mesh; n: THREE.Vector3; phase: number }[] = [];
-  for (let f = 0; f < pos.count / 3; f++) {
-    const a = new THREE.Vector3().fromBufferAttribute(pos, f * 3), b = new THREE.Vector3().fromBufferAttribute(pos, f * 3 + 1), c = new THREE.Vector3().fromBufferAttribute(pos, f * 3 + 2);
-    const centre = a.clone().add(b).add(c).divideScalar(3), n = centre.clone().normalize();
-    const e1 = b.clone().sub(a).normalize(), e2 = n.clone().cross(e1).normalize();
-    const to2 = (v: THREE.Vector3) => new THREE.Vector2(v.clone().sub(centre).dot(e1), v.clone().sub(centre).dot(e2));
-    const pa = to2(a), pb = to2(b), pc = to2(c); const sh = new THREE.Shape(); sh.moveTo(pa.x, pa.y); sh.lineTo(pb.x, pb.y); sh.lineTo(pc.x, pc.y); sh.closePath();
-    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: true, bevelSize: 0.08, bevelThickness: 0.09, bevelSegments: 4 }); geos.push(g);
-    const tint = new THREE.Color(tints[(f * 7) % tints.length]);
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: 0x9a80ff, metalness: 0, roughness: 0.2, transmission: 1, thickness: 1.4, ior: 1.45, side: THREE.DoubleSide,
-      specularColor: tint, specularIntensity: 1, sheen: 1, sheenColor: tint, sheenRoughness: 0.4,
-      iridescence: 1, iridescenceIOR: 1.5, iridescenceThicknessRange: [200, 800], clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.7,
-      emissive: new THREE.Color(glow[(f * 5) % glow.length]), emissiveIntensity: 1,
-    }); mats.push(mat);
-    const mesh = new THREE.Mesh(g, mat);
-    mesh.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(e1, e2, n));
-    mesh.position.copy(centre).addScaledVector(n, -0.55);
-    group.add(mesh); faces.push({ m: mesh, n, phase: f * 0.7 });
+/* ------------------------------------------------------------------ knot */
+/** A twisted chrome rope tied in a trefoil knot: same finish as the ring, smaller and denser. */
+function knotGeometry(segs = 420, tube = 84, r = 0.36, lobes = 5, twists = 9, depth = 0.16) {
+  const pts: THREE.Vector3[] = [];
+  for (let i = 0; i < 240; i++) {
+    const u = (i / 240) * Math.PI * 2;
+    pts.push(new THREE.Vector3(Math.sin(u) + 2 * Math.sin(2 * u), Math.cos(u) - 2 * Math.cos(2 * u), -Math.sin(3 * u)).multiplyScalar(0.62));
   }
-  base.dispose();
-  const home = faces.map((f) => f.m.position.clone());
+  const curve = new THREE.CatmullRomCurve3(pts, true, "centripetal"); const frames = curve.computeFrenetFrames(segs, true);
+  const pos: number[] = []; const idx: number[] = []; const P = new THREE.Vector3();
+  for (let i = 0; i < segs; i++) {
+    curve.getPointAt(i / segs, P); const N = frames.normals[i], B = frames.binormals[i];
+    for (let j = 0; j < tube; j++) {
+      const v = (j / tube) * Math.PI * 2;
+      const ph = lobes * v + twists * (i / segs) * Math.PI * 2;
+      const ridge = 1 + depth * (0.75 * Math.cos(ph) + 0.25 * Math.cos(2 * ph));
+      const k = r * ridge;
+      pos.push(P.x + (N.x * Math.cos(v) + B.x * Math.sin(v)) * k, P.y + (N.y * Math.cos(v) + B.y * Math.sin(v)) * k, P.z + (N.z * Math.cos(v) + B.z * Math.sin(v)) * k);
+    }
+  }
+  for (let i = 0; i < segs; i++) for (let j = 0; j < tube; j++) {
+    const a = i * tube + j, b = ((i + 1) % segs) * tube + j, c = ((i + 1) % segs) * tube + ((j + 1) % tube), d = i * tube + ((j + 1) % tube);
+    idx.push(a, b, d, b, c, d);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+function buildKnot() {
+  const group = new THREE.Group(); const geo = knotGeometry();
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, metalness: 1, roughness: 0.15, envMapIntensity: 1.9,
+    iridescence: 0.55, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 520], clearcoat: 0.4, clearcoatRoughness: 0.08,
+  });
+  group.add(new THREE.Mesh(geo, mat));
   return {
-    group, dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); },
+    group, dispose: () => { geo.dispose(); mat.dispose(); },
     update: (t: number, px: number, py: number) => {
-      const burst = Math.pow(Math.max(0, Math.sin(t * 0.7)), 3);         // brief: faces drift apart, then close up again
-      faces.forEach((f, i) => { f.m.position.copy(home[i]).addScaledVector(f.n, burst * (0.16 + 0.06 * Math.sin(f.phase + t))); });
-      group.rotation.y = t * 0.4 + px * 0.3; group.rotation.x = 0.4 + Math.sin(t * 0.5) * 0.15 + py * 0.2; group.rotation.z = 0.1 + Math.sin(t * 0.3) * 0.1;
-      group.position.y = Math.sin(t * 0.9) * 0.1;
+      group.rotation.y = t * 0.55 + px * 0.3; group.rotation.x = 0.5 + Math.sin(t * 0.6) * 0.25 + py * 0.25; group.rotation.z = Math.sin(t * 0.4) * 0.2;
+      group.position.y = Math.sin(t * 1.1) * 0.08;
     },
   };
 }
@@ -273,9 +269,9 @@ const LIGHTS: Record<SceneKind, { ambient: [number, number]; key: [number, numbe
   ring: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
   pie: { ambient: [0xffffff, 0.6], key: [0xfff0ff, 0.9, [-3, 5, 4]] },
   discs: { ambient: [0xffe8ff, 0.5], key: [0xffe6ff, 0.9, [-3, 4, 5]] },
-  crystal: { ambient: [0xffe8ff, 0.1], key: [0xffffff, 0.4, [-4, 3, 5]] },
+  knot: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
 };
-const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, discs: 7.8, crystal: 8.4 };
+const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, discs: 7.8, knot: 7.4 };
 
 export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -291,9 +287,9 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    scene.environment = makeEnvironment(renderer, SKY[kind]);
+    scene.environment = makeEnvironment(renderer, SKY[kind === "knot" ? "ring" : kind]);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60); camera.position.set(0, 0, CAMERA_Z[kind]);
-    const obj = kind === "ring" ? buildRing() : kind === "pie" ? buildPie() : kind === "discs" ? buildDiscs() : buildCrystal();
+    const obj = kind === "ring" ? buildRing() : kind === "pie" ? buildPie() : kind === "discs" ? buildDiscs() : buildKnot();
     scene.add(obj.group);
     const L = LIGHTS[kind];
     scene.add(new THREE.AmbientLight(L.ambient[0], L.ambient[1]));
@@ -330,7 +326,7 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     return () => {
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
       window.removeEventListener("pointermove", onMove); document.removeEventListener("visibilitychange", onVis);
-      obj.dispose(); (scene.environment as THREE.Texture | null)?.dispose(); renderer.dispose(); renderer.domElement.remove();
+      obj.dispose(); (scene.environment as THREE.Texture | null)?.dispose(); renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
     };
   }, [kind]);
   return <div ref={host} className={className} aria-hidden="true" />;
