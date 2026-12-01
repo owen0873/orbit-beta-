@@ -3,14 +3,14 @@ import { Link, useLocation } from "react-router-dom";
 
 const GlassScene = lazy(() => import("./GlassScene"));
 
-function Nav({ current }: { current?: "dev" }) {
+function Nav() {
   return (
     <header className="m-nav">
       <Link to="/" className="m-brand"><span className="brand-mark"><i /></span>ORBIT</Link>
       <nav>
         <Link to={{ pathname: "/", hash: "#how" }} className="m-link">How it works</Link>
         <Link to={{ pathname: "/", hash: "#offers" }} className="m-link">What we offer</Link>
-        <Link to="/development" className={`m-link${current === "dev" ? " on" : ""}`}>Development</Link>
+        <Link to={{ pathname: "/", hash: "#development" }} className="m-link">Development</Link>
         <Link to="/signup" className="m-pill">Sign up</Link>
         <Link to="/login" className="m-pill">Log in</Link>
       </nav>
@@ -19,7 +19,7 @@ function Nav({ current }: { current?: "dev" }) {
 }
 
 function Foot() {
-  return <footer className="m-foot"><span>© ORBIT</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to="/development">Development</Link><Link to="/login">Log in</Link></footer>;
+  return <footer className="m-foot"><span>© ORBIT</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to={{ pathname: "/", hash: "#development" }}>Development</Link><Link to="/login">Log in</Link></footer>;
 }
 
 const steps = [
@@ -99,12 +99,12 @@ function Offers() {
 }
 
 export function Landing() {
-  const { hash } = useLocation();
-  useEffect(() => { // links from other pages arrive as /#how or /#offers
+  const { hash, key } = useLocation();
+  useEffect(() => { // nav links arrive as /#how, /#offers or /#development
     if (!hash) { window.scrollTo(0, 0); return; }
     const id = window.setTimeout(() => document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" }), 80);
     return () => window.clearTimeout(id);
-  }, [hash]);
+  }, [hash, key]);
   return (
     <div className="m-page" id="top">
       <Nav />
@@ -139,6 +139,7 @@ export function Landing() {
       </section>
 
       <Offers />
+      <DevelopmentSections />
       <Foot />
     </div>
   );
@@ -204,14 +205,14 @@ function ImpactPreview() {
   );
 }
 
-export function Development() {
+/** The development story, shown as the last part of the one-scroll landing page. */
+function DevelopmentSections() {
   return (
-    <div className="m-page" id="top">
-      <Nav current="dev" />
-      <section className="m-section m-split m-dev-hero">
+    <>
+      <section id="development" className="m-section m-split m-dev-hero">
         <div>
           <p className="m-eyebrow">Development</p>
-          <h1 className="m-h1">ship with the numbers in view</h1>
+          <h2 className="m-h1">ship with the numbers in view</h2>
           <p className="m-lead">Engineering and revenue usually live in different tools. ORBIT is being built to put them on one timeline, so every release can be read against what happened to the business.</p>
           <div className="m-actions"><Link to="/signup" className="m-pill solid">Start free</Link><a href="#dev-offer" className="m-pill">What's coming</a></div>
         </div>
@@ -248,7 +249,6 @@ export function Development() {
         <div className="m-actions center"><Link to="/signup" className="m-pill big">Create your workspace</Link></div>
         <p className="m-note">Deployment tracking is in active planning and not yet available. Everything marked Available now works today.</p>
       </section>
-      <Foot />
-    </div>
+    </>
   );
 }

@@ -7,7 +7,7 @@ import { RevenuePage } from "./features/revenue/RevenuePage";
 import { CustomersPage } from "./features/customers/CustomersPage";
 import { IntegrationsPage } from "./features/integrations/IntegrationsPage";
 import { Spinner } from "./components/ui";
-import { Development, Landing } from "./marketing/Pages";
+import { Landing } from "./marketing/Pages";
 
 export function App() {
   const { status } = useAuth();
@@ -15,7 +15,7 @@ export function App() {
   if (status === "signed-out") return (
     <Routes>
       <Route path="/" element={<Landing />} />
-      <Route path="/development" element={<Development />} />
+      <Route path="/development" element={<Navigate to="/#development" replace />} />
       <Route path="/how-it-works" element={<Navigate to="/#how" replace />} />
       <Route path="/features" element={<Navigate to="/#offers" replace />} />
       <Route path="/about" element={<Navigate to="/" replace />} />
