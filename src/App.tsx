@@ -7,7 +7,7 @@ import { RevenuePage } from "./features/revenue/RevenuePage";
 import { CustomersPage } from "./features/customers/CustomersPage";
 import { IntegrationsPage } from "./features/integrations/IntegrationsPage";
 import { Spinner } from "./components/ui";
-import { HowItWorks, Landing } from "./marketing/Pages";
+import { About, Features, HowItWorks, Landing } from "./marketing/Pages";
 
 export function App() {
   const { status } = useAuth();
@@ -16,15 +16,19 @@ export function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/features" element={<Features />} />
       <Route path="/login" element={<Login initialMode="in" />} />
       <Route path="/signup" element={<Login initialMode="up" />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
   return (
     <Routes>
       <Route path="/" element={<WorkspaceRedirect />} />
       <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/features" element={<Features />} />
       <Route path="/login" element={<Navigate to="/" replace />} />
       <Route path="/signup" element={<Navigate to="/" replace />} />
       {/* Stripe sends people back to /integrations?stripe=connected without a workspace id */}

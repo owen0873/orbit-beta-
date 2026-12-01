@@ -11,6 +11,8 @@ function Nav() {
       <Link to="/" className="m-brand"><span className="brand-mark"><i /></span>ORBIT</Link>
       <nav>
         <Link to="/how-it-works" className="m-link">How it works</Link>
+        <Link to="/about" className="m-link">About</Link>
+        <Link to="/features" className="m-link">Features</Link>
         {status === "signed-in"
           ? <Link to="/" className="m-pill solid">Open dashboard</Link>
           : <><Link to="/signup" className="m-pill">Sign up</Link><Link to="/login" className="m-pill solid">Log in</Link></>}
@@ -20,7 +22,7 @@ function Nav() {
 }
 
 function Foot() {
-  return <footer className="m-foot"><span>© ORBIT</span><Link to="/how-it-works">How it works</Link><Link to="/login">Log in</Link></footer>;
+  return <footer className="m-foot"><span>© ORBIT</span><Link to="/how-it-works">How it works</Link><Link to="/about">About</Link><Link to="/features">Features</Link><Link to="/login">Log in</Link></footer>;
 }
 
 export function Landing() {
@@ -84,6 +86,73 @@ export function HowItWorks() {
         </div>
         <div className="m-actions center"><Link to="/signup" className="m-pill solid big">Create your workspace</Link></div>
         <p className="m-note">Available in this version: revenue and customer analytics on sample data. Live payment connections and deployment tracking are on the way.</p>
+      </section>
+      <Foot />
+    </div>
+  );
+}
+
+const now = [
+  "Workspaces with owner, admin and viewer roles",
+  "Revenue: net revenue, MRR, ARR, expenses, profit and average revenue per customer",
+  "Customers: who they are, what they pay and how they stay",
+  "Charts you can switch, regroup and save",
+  "Labelled sample companies to explore safely",
+];
+const next = [
+  "Connecting Stripe through secure server functions, so real payments flow in",
+  "Deployment tracking, so engineering activity sits beside revenue",
+  "More sources and more ways to slice the numbers",
+];
+
+export function About() {
+  return (
+    <div className="m-page">
+      <Nav />
+      <section className="m-section m-split m-top m-discs">
+        <Suspense fallback={null}><GlassScene kind="discs" className="m-canvas-tall" /></Suspense>
+        <div>
+          <p className="m-eyebrow">About ORBIT</p>
+          <h1 className="m-h1">one place for the whole business</h1>
+          <p className="m-lead">Founders and small teams keep their money in one tool, their customers in another and their shipping somewhere else. ORBIT puts revenue, customer and engineering intelligence side by side, so the story of the business reads as one story.</p>
+          <p className="m-lead">It is built around a simple promise: show what is true, say what is missing, and never invent a number to fill a gap.</p>
+          <div className="m-actions"><Link to="/features" className="m-pill solid">See the features</Link><Link to="/signup" className="m-pill">Start free</Link></div>
+        </div>
+      </section>
+      <section className="m-section">
+        <div className="m-grid2">
+          <article className="glass"><span className="m-num">AVAILABLE NOW</span><ul className="m-list">{now.map((x) => <li key={x}>{x}</li>)}</ul></article>
+          <article className="glass"><span className="m-num">COMING NEXT</span><ul className="m-list">{next.map((x) => <li key={x}>{x}</li>)}</ul></article>
+        </div>
+      </section>
+      <Foot />
+    </div>
+  );
+}
+
+const feats = [
+  { t: "Revenue you can trust", d: "Net revenue, recurring revenue, ARR, expenses and profit, compared with the previous period and broken down by product, source or type." },
+  { t: "Customers in focus", d: "See every customer, what they have paid and how long they stay, with retention laid out cohort by cohort." },
+  { t: "Charts that bend to you", d: "Choose the chart type, the grouping and the range. Your layout is remembered on your device." },
+  { t: "Workspaces and roles", d: "Keep each business in its own workspace and decide who can view, edit or administer it." },
+  { t: "Security first", d: "Row-level security guards every table, and secret keys never reach the browser." },
+  { t: "Honest about gaps", d: "Different currencies are never mixed, empty periods are shown as empty, and sample data is always labelled." },
+];
+
+export function Features() {
+  return (
+    <div className="m-page">
+      <Nav />
+      <section className="m-hero">
+        <Suspense fallback={null}><GlassScene kind="crystal" className="m-canvas" /></Suspense>
+        <h1 className="m-title m-title-sm"><span>built to be</span><span>believed</span></h1>
+        <a href="#feats" className="m-pill read">Read more <b>↓</b></a>
+      </section>
+      <section id="feats" className="m-section">
+        <p className="m-eyebrow">Features</p>
+        <h2 className="m-h2">what you get</h2>
+        <div className="m-grid3">{feats.map((f) => <article key={f.t} className="glass"><h3>{f.t}</h3><p>{f.d}</p></article>)}</div>
+        <div className="m-actions center"><Link to="/signup" className="m-pill solid big">Create your workspace</Link></div>
       </section>
       <Foot />
     </div>

@@ -6,7 +6,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
-export type SceneKind = "ring" | "pie";
+export type SceneKind = "ring" | "pie" | "discs" | "crystal";
 
 function makeEnvironment(renderer: THREE.WebGLRenderer) {
   const env = new THREE.Scene();
@@ -108,6 +108,79 @@ function buildPie() {
   };
 }
 
+
+function glassMat(hue: number, extra: Partial<THREE.MeshPhysicalMaterialParameters> = {}) {
+  return new THREE.MeshPhysicalMaterial({
+    color: new THREE.Color().setHSL(hue, 0.75, 0.6), metalness: 0.15, roughness: 0.08, ior: 1.5, reflectivity: 0.9,
+    iridescence: 1, iridescenceIOR: 1.4, iridescenceThicknessRange: [150, 850], clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 2.6, ...extra,
+  });
+}
+
+/** A curve of glass lenses. A wave runs down the line: each one tips, lifts and turns slightly after the last. */
+function buildDiscs() {
+  const group = new THREE.Group();
+  const N = 9; const geos: THREE.BufferGeometry[] = []; const mats: THREE.Material[] = [];
+  const items: { m: THREE.Mesh; base: THREE.Vector3; s: number }[] = [];
+  for (let i = 0; i < N; i++) {
+    const k = i / (N - 1);
+    const r = 1.0 - k * 0.66;
+    const g = new THREE.CylinderGeometry(r, r, 0.16, 72, 1); geos.push(g);
+    const mat = glassMat(0.78 + k * 0.07, { color: new THREE.Color().setHSL(0.8 + k * 0.06, 0.9, 0.62), metalness: 0.0, envMapIntensity: 3.4 }); mats.push(mat);
+    const m = new THREE.Mesh(g, mat);
+    const base = new THREE.Vector3(-0.85 + 2.3 * Math.pow(k, 1.45), 2.0 - 4.2 * Math.pow(k, 0.9), -k * 0.3);
+    m.position.copy(base); group.add(m); items.push({ m, base, s: r });
+  }
+  group.rotation.set(0, 0, 0);
+  return {
+    group, dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); },
+    update: (t: number, px: number, py: number) => {
+      items.forEach(({ m, base }, i) => {
+        const w = t * 1.5 - i * 0.55;
+        m.rotation.x = 1.15 + Math.sin(w) * 0.5 + py * 0.15;           // tip back and forth
+        m.rotation.z = Math.cos(w * 0.7) * 0.35 + px * 0.15;           // lean
+        m.rotation.y = t * 0.35 + i * 0.4;                             // slow turn
+        m.position.y = base.y + Math.sin(w) * 0.16;                    // lift
+        m.position.x = base.x + Math.cos(w * 0.8) * 0.07;
+        const sc = 1 + Math.sin(w + 1) * 0.04; m.scale.set(sc, 1, sc);  // breathe
+      });
+      group.rotation.z = Math.sin(t * 0.4) * 0.04; group.position.x = px * 0.12;
+    },
+  };
+}
+
+/** A faceted crystal. It turns, floats, and its faces drift apart and snap back together in a slow pulse. */
+function buildCrystal() {
+  const group = new THREE.Group(); const geos: THREE.BufferGeometry[] = []; const mats: THREE.Material[] = [];
+  const base = new THREE.IcosahedronGeometry(1.75, 0).toNonIndexed();
+  const pos = base.getAttribute("position"); const faces: { m: THREE.Mesh; n: THREE.Vector3; phase: number }[] = [];
+  for (let f = 0; f < pos.count / 3; f++) {
+    const a = new THREE.Vector3().fromBufferAttribute(pos, f * 3), b = new THREE.Vector3().fromBufferAttribute(pos, f * 3 + 1), c = new THREE.Vector3().fromBufferAttribute(pos, f * 3 + 2);
+    const centre = a.clone().add(b).add(c).divideScalar(3), n = centre.clone().normalize();
+    // a thin triangular prism per face, so every facet has real glass thickness
+    const sh = new THREE.Shape();
+    const e1 = b.clone().sub(a).normalize(), e2 = n.clone().cross(e1).normalize();
+    const to2 = (v: THREE.Vector3) => new THREE.Vector2(v.clone().sub(centre).dot(e1), v.clone().sub(centre).dot(e2));
+    const pa = to2(a), pb = to2(b), pc = to2(c); sh.moveTo(pa.x, pa.y); sh.lineTo(pb.x, pb.y); sh.lineTo(pc.x, pc.y); sh.closePath();
+    const g = new THREE.ExtrudeGeometry(sh, { depth: 0.22, bevelEnabled: true, bevelSize: 0.03, bevelThickness: 0.04, bevelSegments: 2 }); geos.push(g);
+    const mat = glassMat(0.68 + (f % 5) * 0.06, { color: new THREE.Color().setHSL(0.68 + (f % 5) * 0.06, 0.8, 0.72), metalness: 0.0, envMapIntensity: 3.4 }); mats.push(mat);
+    const mesh = new THREE.Mesh(g, mat);
+    const basis = new THREE.Matrix4().makeBasis(e1, e2, n); mesh.quaternion.setFromRotationMatrix(basis);
+    mesh.position.copy(centre).addScaledVector(n, -0.11);
+    group.add(mesh); faces.push({ m: mesh, n, phase: f * 0.7 });
+  }
+  base.dispose();
+  const home = faces.map((f) => f.m.position.clone());
+  return {
+    group, dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); },
+    update: (t: number, px: number, py: number) => {
+      const burst = Math.pow(Math.max(0, Math.sin(t * 0.8)), 2);        // 0 -> 1 -> 0, faces drift apart
+      faces.forEach((f, i) => { f.m.position.copy(home[i]).addScaledVector(f.n, burst * (0.22 + 0.08 * Math.sin(f.phase + t))); });
+      group.rotation.y = t * 0.45 + px * 0.3; group.rotation.x = 0.35 + Math.sin(t * 0.5) * 0.2 + py * 0.2; group.rotation.z = Math.sin(t * 0.3) * 0.15;
+      group.position.y = Math.sin(t * 0.9) * 0.12;                      // float
+    },
+  };
+}
+
 export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -121,8 +194,8 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
 
     const scene = new THREE.Scene();
     scene.environment = makeEnvironment(renderer);
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60); camera.position.set(0, 0, kind === "ring" ? 7.6 : 8.2);
-    const obj = kind === "ring" ? buildRing() : buildPie();
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60); camera.position.set(0, 0, kind === "ring" ? 7.6 : kind === "crystal" ? 9.6 : kind === "discs" ? 10.4 : 8.2);
+    const obj = kind === "ring" ? buildRing() : kind === "pie" ? buildPie() : kind === "discs" ? buildDiscs() : buildCrystal();
     scene.add(obj.group);
     
     const resize = () => { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
