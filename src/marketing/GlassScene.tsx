@@ -29,7 +29,7 @@ function makeEnvironment(renderer: THREE.WebGLRenderer) {
 }
 
 /** A torus whose tube has spiral ridges, so spinning it makes the ridges flow around the ring. */
-function ringGeometry(R = 1.5, r = 0.5, around = 320, tube = 96) {
+function ringGeometry(R = 1.5, r = 0.5, around = 220, tube = 64) {
   const pos: number[] = []; const idx: number[] = [];
   for (let i = 0; i < around; i++) {
     const u = (i / around) * Math.PI * 2;
@@ -54,8 +54,8 @@ function buildRing() {
   const group = new THREE.Group();
   const geo = ringGeometry();
   const mat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 0.2, roughness: 0.09, transmission: 0.5, thickness: 1.4, ior: 1.6,
-    iridescence: 1, iridescenceIOR: 1.4, iridescenceThicknessRange: [150, 950], clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.9,
+    color: 0xf4efff, metalness: 0.05, roughness: 0.08, ior: 1.6, reflectivity: 0.9,
+    iridescence: 1, iridescenceIOR: 1.4, iridescenceThicknessRange: [150, 950], clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 3.0,
   });
   const mesh = new THREE.Mesh(geo, mat);
   group.add(mesh);
@@ -80,10 +80,10 @@ function buildPie() {
   values.forEach((v, i) => {
     const a1 = a0 + v * Math.PI * 2;
     const s = new THREE.Shape(); s.moveTo(0, 0); s.absarc(0, 0, R, a0 + gap, a1 - gap, false); s.lineTo(0, 0);
-    const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 6, curveSegments: 48 });
+    const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 4, curveSegments: 32 });
     g.rotateX(-Math.PI / 2); geos.push(g);
     const m = new THREE.MeshPhysicalMaterial({
-      color: new THREE.Color().setHSL(0.58 + i * 0.07, 0.8, 0.55), metalness: 0.05, roughness: 0.06, transmission: 0.35, thickness: 1.0, ior: 1.5,
+      color: new THREE.Color().setHSL(0.58 + i * 0.07, 0.8, 0.55), metalness: 0.15, roughness: 0.08, ior: 1.5,
       iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 700], clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.7,
     });
     mats.push(m);
@@ -114,7 +114,7 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     const el = host.current; if (!el) return;
     let renderer: THREE.WebGLRenderer;
     try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" }); } catch { return; }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
     renderer.domElement.style.cssText = "width:100%;height:100%;display:block";
     el.appendChild(renderer.domElement);
@@ -124,9 +124,7 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60); camera.position.set(0, 0, kind === "ring" ? 7.6 : 8.2);
     const obj = kind === "ring" ? buildRing() : buildPie();
     scene.add(obj.group);
-    const key = new THREE.PointLight(0xff6bd6, 40, 30); key.position.set(-4, 3, 5); scene.add(key);
-    const rim = new THREE.PointLight(0x58a6ff, 40, 30); rim.position.set(4, -2, 4); scene.add(rim);
-
+    
     const resize = () => { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
@@ -135,10 +133,16 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     window.addEventListener("pointermove", onMove, { passive: true });
 
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const clock = new THREE.Clock(); let t = 0.6, raf = 0, visible = true;
+    const clock = new THREE.Clock(); let t = 0.6, raf = 0, visible = true, acc = 0, n = 0, ratio = renderer.getPixelRatio();
     const frame = () => {
       raf = 0; if (!visible || document.hidden) return;
-      t += Math.min(clock.getDelta(), 0.05); px += (tx - px) * 0.05; py += (ty - py) * 0.05;
+      const dt = clock.getDelta(); t += Math.min(dt, 0.05);
+      acc += dt; n++;
+      if (n === 40) { // too slow? render at lower resolution (keeps the same look, just fewer pixels)
+        if (acc / n > 0.026 && ratio > 1) { ratio = Math.max(1, ratio - 0.25); renderer.setPixelRatio(ratio); resize(); }
+        acc = 0; n = 0;
+      }
+      px += (tx - px) * 0.05; py += (ty - py) * 0.05;
       obj.update(t, px, py); renderer.render(scene, camera);
       if (!reduce) raf = requestAnimationFrame(frame);
     };
