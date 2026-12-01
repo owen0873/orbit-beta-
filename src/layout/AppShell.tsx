@@ -18,7 +18,7 @@ export function AppShell() {
     <div className={`app${open ? " nav-open" : ""}`}>
       {open && <div className="scrim" style={{ zIndex: 39 }} onClick={close} />}
       <aside className="sidebar" aria-label="Main navigation">
-        <div className="brand"><span className="brand-mark"><i /></span>ORBIT</div>
+        <div className="brand"><span className="brand-mark"><i /></span>BLOOM</div>
         <nav className="nav" onClick={close}>
           <div className="nav-label">Intelligence</div>
           <NavLink to={`${base}/revenue`}><IconRevenue />Revenue</NavLink>

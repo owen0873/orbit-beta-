@@ -4,7 +4,7 @@ import { useCreateDemoWorkspace, useCreateWorkspace, useWorkspaces } from "../ap
 import type { Workspace } from "../api/types";
 import { Button, EmptyState, ErrorState, Field, Spinner } from "../components/ui";
 
-const LAST = "orbit:last-workspace";
+const LAST = "bloom:last-workspace";
 export const lastWorkspace = (): string | null => { try { return localStorage.getItem(LAST); } catch { return null; } };
 const remember = (id: string) => { try { localStorage.setItem(LAST, id); } catch { /* ignore */ } };
 
@@ -53,7 +53,7 @@ export function WorkspaceRedirect({ suffix = "revenue" }: { suffix?: string }) {
   if (!data?.length) {
     return (
       <FullPage>
-        <h2>Welcome to ORBIT</h2>
+        <h2>Welcome to BLOOM</h2>
         <p className="muted">Create your first workspace to get started.</p>
         <CreateWorkspaceForm autoFocus onCreated={(w) => { remember(w.id); }} />
         <hr style={{ border: 0, borderTop: "1px solid var(--line, #2a2e3a)", margin: "18px 0" }} />

@@ -11,7 +11,7 @@ export function DataBanner({ isDemo, status }: { isDemo?: boolean; status?: Data
   if (status && !status.stripe_connected) {
     return (
       <Banner kind="info" action={<Link className="btn sm" to={`/${workspace.id}/integrations`}>Integrations</Link>}>
-        <b>No real data yet.</b> This workspace has no connected account, so nothing is shown. ORBIT never fills the gap with made-up numbers. Switch to a demo workspace (top left) to see the charts working.
+        <b>No real data yet.</b> This workspace has no connected account, so nothing is shown. BLOOM never fills the gap with made-up numbers. Switch to a demo workspace (top left) to see the charts working.
       </Banner>
     );
   }

@@ -1,4 +1,4 @@
-# ORBIT front end (direct mode)
+# BLOOM front end (direct mode)
 
 The site talks straight to Supabase. There is no separate server to run.
 

@@ -6,11 +6,11 @@ export type Curve = "smooth" | "linear" | "step";
 export type Size = "compact" | "regular" | "tall";
 export interface ChartSettings { type: ChartType; curve: Curve; grid: boolean; legend: boolean; palette: string; hidden: string[]; size: Size }
 
-export const BASE_SETTINGS: ChartSettings = { type: "area", curve: "smooth", grid: true, legend: true, palette: "orbit", hidden: [], size: "regular" };
+export const BASE_SETTINGS: ChartSettings = { type: "area", curve: "smooth", grid: true, legend: true, palette: "bloom", hidden: [], size: "regular" };
 export const SIZE_PX: Record<Size, number> = { compact: 200, regular: 280, tall: 380 };
 export const TYPE_LABEL: Record<ChartType, string> = { area: "Area", line: "Line", bar: "Bars", stacked: "Stacked", donut: "Donut", hbar: "Ranked bars" };
 
-const key = (ws: string, id: string) => `orbit:chart:${ws}:${id}`;
+const key = (ws: string, id: string) => `bloom:chart:${ws}:${id}`;
 
 /** Accepts only known values, so stale or tampered localStorage can never break rendering. */
 export function sanitize(raw: unknown, allowed: ChartType[], base: ChartSettings): ChartSettings {

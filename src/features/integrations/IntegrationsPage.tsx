@@ -7,6 +7,20 @@ import type { Integration } from "../../api/types";
 import { useWorkspace } from "../../workspace/WorkspaceContext";
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, Modal, Skeleton } from "../../components/ui";
 import { dateTime, timeAgo } from "../../lib/format";
+import { LOGOS, type Logo } from "../../marketing/logos";
+
+const ABOUT: Record<string, string> = {
+  Vinted: "Orders, sales and payouts from your Vinted shop.",
+  Shopify: "Orders, products and customers from your store.",
+  Amazon: "Seller sales, fees and refunds.",
+  YouTube: "Channel revenue and subscriber growth.",
+  TikTok: "TikTok Shop sales and creator earnings.",
+  Visa: "Card payments and settlements.",
+  Stripe: "Payments, subscriptions, refunds and customers. Read-only access.",
+  Barclays: "Bank transactions and balances for your expenses.",
+  GitHub: "Deployments and build results from GitHub Actions.",
+  GitLab: "Deployments and pipelines from GitLab CI.",
+};
 
 const REASONS: Record<string, string> = {
   access_denied: "You cancelled the connection on Stripe.",
@@ -29,6 +43,7 @@ export function IntegrationsPage() {
   const [flash, setFlash] = useState<{ kind: "good" | "bad"; text: string } | null>(null);
   const q = useIntegrations(ws);
   const stripe = q.data?.find((i) => i.provider === "stripe");
+  const stripeActive = !!stripe && stripe.status !== "disconnected";
   const canManage = workspace.role === "owner" || workspace.role === "admin";
 
   // Handle the redirect back from Stripe, then clean the URL so a refresh doesn't replay the message.
@@ -43,25 +58,42 @@ export function IntegrationsPage() {
 
   return (
     <div className="page">
-      <div className="page-head"><div className="grow"><h1>Integrations</h1><p>Connect the tools ORBIT reads data from. Credentials are stored encrypted on the server and never reach your browser.</p></div></div>
+      <div className="page-head"><div className="grow"><h1>Integrations</h1><p>Connect the tools BLOOM reads data from. Credentials are stored encrypted on the server and never reach your browser.</p></div></div>
       {flash && <Banner kind={flash.kind} action={<Button size="sm" variant="ghost" onClick={() => setFlash(null)}>Dismiss</Button>}>{flash.text}</Banner>}
       {workspace.is_demo && <Banner kind="demo">This is a <b>demo workspace</b>. Real integrations can't be connected here; create a new workspace for your business.</Banner>}
       {q.isLoading ? <Skeleton h={180} /> : q.isError ? <Card><ErrorState error={q.error} onRetry={() => q.refetch()} /></Card> : (
-        <div className="stack">
-          <StripeCard ws={ws} integration={stripe} canManage={canManage} />
-          <div className="grid g11">
-            <ComingSoon name="GitHub" desc="Deployment Intelligence: deployments, build duration, failures and repository activity from GitHub Actions." note="Backend stage 5" />
-            <ComingSoon name="CRM (HubSpot, Salesforce…)" desc="Sync contacts and deals into the Customers view. The customer model is provider-agnostic, so this plugs in without changes." note="Planned" />
+        <>
+          <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
+            <defs>
+              <linearGradient id="int-glass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#ffffff" stopOpacity=".95" />
+                <stop offset=".5" stopColor="#d9d2ff" stopOpacity=".55" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity=".25" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <div className="int-grid">
+            {LOGOS.map((l) => (
+              <Tile key={l.name} logo={l} desc={ABOUT[l.name]} status={l.name === "Stripe" ? statusBadge(stripeActive ? stripe : undefined) : <Badge plain>Planned</Badge>} />
+            ))}
           </div>
-        </div>
+          {!stripeActive && <p className="faint int-note">{NEEDS_SERVER}</p>}
+          {stripeActive && <StripeCard ws={ws} integration={stripe} canManage={canManage} />}
+        </>
       )}
     </div>
   );
 }
 
-function ComingSoon({ name, desc, note }: { name: string; desc: string; note: string }) {
+function Tile({ logo, desc, status }: { logo: Logo; desc: string; status: React.ReactNode }) {
+  const [, , w, h] = logo.vb.split(" ").map(Number);
   return (
-    <Card><div className="row" style={{ marginBottom: 6 }}><h3 className="grow">{name}</h3><Badge plain>{note}</Badge></div><p className="muted">{desc}</p><div style={{ marginTop: 14 }}><Button size="sm" disabled>Not available yet</Button></div></Card>
+    <article className="int-tile" style={{ ["--tint" as string]: logo.tint }}>
+      <div className="int-logo"><svg viewBox={logo.vb} aria-hidden="true" focusable="false" style={{ width: w * logo.k, height: h * logo.k }}><path d={logo.path} fill="url(#int-glass)" stroke="rgba(255,255,255,.5)" strokeWidth=".25" /></svg></div>
+      <h3>{logo.name}</h3>
+      <p className="muted">{desc}</p>
+      <div className="int-foot">{status}</div>
+    </article>
   );
 }
 
@@ -84,7 +116,7 @@ function StripeCard({ ws, integration, canManage }: { ws: string; integration?: 
         <div className="avatar" style={{ background: "linear-gradient(135deg,#635bff,#8b7cf6)", width: 40, height: 40, borderRadius: 11, color: "#fff", fontSize: 18 }}>S</div>
         <div className="grow">
           <div className="row"><h3>Stripe</h3>{statusBadge(active ? integration : undefined)}</div>
-          <p className="muted">Payments, subscriptions, refunds and customers. Read-only access; ORBIT can't move money.</p>
+          <p className="muted">Payments, subscriptions, refunds and customers. Read-only access; BLOOM can't move money.</p>
           {active && (
             <div className="faint" style={{ fontSize: 12.5, marginTop: 6 }}>
               {integration.display_name ?? integration.external_account_id}{integration.external_account_id && integration.display_name ? ` · ${integration.external_account_id}` : ""} · last synced {timeAgo(integration.last_synced_at)}
@@ -123,8 +155,8 @@ function StripeCard({ ws, integration, canManage }: { ws: string; integration?: 
       )}
 
       <Modal open={confirm} onClose={() => setConfirm(false)} title="Disconnect Stripe?">
-        <p className="muted">ORBIT will stop receiving payment events. Your Stripe account isn't affected.</p>
-        <label className="check"><input type="checkbox" checked={deleteData} onChange={(e) => setDeleteData(e.target.checked)} />Also delete the synced Stripe data from ORBIT</label>
+        <p className="muted">BLOOM will stop receiving payment events. Your Stripe account isn't affected.</p>
+        <label className="check"><input type="checkbox" checked={deleteData} onChange={(e) => setDeleteData(e.target.checked)} />Also delete the synced Stripe data from BLOOM</label>
         {disconnect.isError && <p className="neg" role="alert">{(disconnect.error as Error).message}</p>}
         <div className="row"><Button onClick={() => setConfirm(false)}>Cancel</Button>
           <Button className="right" variant="danger" loading={disconnect.isPending} onClick={() => integration && disconnect.mutate({ id: integration.id, deleteData }, { onSuccess: () => setConfirm(false) })}>Disconnect</Button></div>

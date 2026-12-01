@@ -27,7 +27,7 @@ function Tip({ active, payload, label, fmt, series, labelFmt }: any) {
 export function colorsFor(series: SeriesDef[], s: ChartSettings): Record<string, string> {
   const pal = paletteById(s.palette).colors;
   const out: Record<string, string> = {};
-  series.forEach((d, i) => { out[d.key] = d.color && s.palette === "orbit" ? d.color : pal[i % pal.length]; });
+  series.forEach((d, i) => { out[d.key] = d.color && s.palette === "bloom" ? d.color : pal[i % pal.length]; });
   return out;
 }
 

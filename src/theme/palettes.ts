@@ -1,6 +1,6 @@
 export interface Palette { id: string; label: string; colors: string[] }
 export const PALETTES: Palette[] = [
-  { id: "orbit", label: "Orbit", colors: ["#7c8cff", "#f472b6", "#a78bfa", "#38bdf8", "#34d399", "#fbbf24"] },
+  { id: "bloom", label: "Bloom", colors: ["#7c8cff", "#f472b6", "#a78bfa", "#38bdf8", "#34d399", "#fbbf24"] },
   { id: "ocean", label: "Ocean", colors: ["#38bdf8", "#22d3ee", "#818cf8", "#2dd4bf", "#60a5fa", "#a5b4fc"] },
   { id: "sunset", label: "Sunset", colors: ["#fb923c", "#f472b6", "#fbbf24", "#f87171", "#c084fc", "#fde047"] },
   { id: "forest", label: "Forest", colors: ["#34d399", "#a3e635", "#2dd4bf", "#fbbf24", "#86efac", "#4ade80"] },

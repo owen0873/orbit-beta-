@@ -1,4 +1,4 @@
-/** Brand marks from the Simple Icons set (CC0), 24x24 paths. Trademarks belong to their owners; shown only to name the services ORBIT connects to. */
+/** Brand marks from the Simple Icons set (CC0), 24x24 paths. Trademarks belong to their owners; shown only to name the services BLOOM connects to. */
 /** vb is the tight viewBox of the mark, k the display size in px per viewBox unit (wordmarks are drawn larger). */
 export type Logo = { name: string; path: string; tint: string; vb: string; k: number };
 export const LOGOS: Logo[] = [

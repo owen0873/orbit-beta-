@@ -1,5 +1,5 @@
 /**
- * "Direct mode": the browser talks straight to Supabase. There is no separate ORBIT server.
+ * "Direct mode": the browser talks straight to Supabase. There is no separate BLOOM server.
  * Every request the app makes (`get("/workspaces/…/revenue/summary", {…})`) is translated here into one call to a
  * Postgres function (`api_revenue_summary`) from migrations/0005_direct_api.sql. Those functions run as the signed-in
  * user, check workspace membership, and are protected by row-level security. Nothing secret is ever in the browser.
@@ -25,7 +25,7 @@ export type Args = Record<string, unknown>;
 export interface Call { fn: string; args: Args }
 
 /** Stripe / webhooks / background sync need server code and secrets, which the browser must never hold. */
-export const NEEDS_SERVER = "Connecting Stripe needs a server, which isn't part of this version yet. Open the demo workspace to explore ORBIT.";
+export const NEEDS_SERVER = "Connecting Stripe needs a server, which isn't part of this version yet. Open the demo workspace to explore BLOOM.";
 
 // ── path → database function ─────────────────────────────────────────────────────────────────────────────
 const UUID = "([0-9a-fA-F-]{36})";
@@ -96,7 +96,7 @@ export function toApiError(e: { message?: string; code?: string; details?: strin
     return new ApiError(status, status === 401 ? "Your session has expired. Please sign in again." : msg, e);
   }
   if (code === "PGRST202" || /could not find the function/i.test(msg)) {
-    return new ApiError(500, "The database is missing the ORBIT functions. Run migrations/0005_direct_api.sql in the Supabase SQL Editor, then refresh.", e);
+    return new ApiError(500, "The database is missing the BLOOM functions. Run migrations/0005_direct_api.sql in the Supabase SQL Editor, then refresh.", e);
   }
   if (code === "42P01" || /relation .* does not exist/i.test(msg)) {
     return new ApiError(500, "The database tables are missing. Run the four migrations (0001-0004) and then 0005 in the Supabase SQL Editor.", e);

@@ -9,7 +9,7 @@ beforeEach(() => localStorage.clear());
 describe("chart settings", () => {
   it("ignores unknown or tampered stored values", () => {
     const s = sanitize({ type: "pie3d", palette: "nope", hidden: [1, "a"], size: 9, grid: "yes" }, ["area", "bar"], { ...BASE_SETTINGS, type: "area" });
-    expect(s).toMatchObject({ type: "area", palette: "orbit", hidden: ["a"], size: "regular", grid: true });
+    expect(s).toMatchObject({ type: "area", palette: "bloom", hidden: ["a"], size: "regular", grid: true });
   });
   it("only allows types the chart supports", () => {
     expect(sanitize({ type: "donut" }, ["area", "bar"], { ...BASE_SETTINGS, type: "area" }).type).toBe("area");
@@ -27,7 +27,7 @@ describe("ChartCard customisation", () => {
   it("applies defaults, lets the user change them, persists per workspace and resets", async () => {
     const u = userEvent.setup();
     const { unmount } = render(card());
-    expect(screen.getByTestId("state")).toHaveTextContent("area|orbit|b");
+    expect(screen.getByTestId("state")).toHaveTextContent("area|bloom|b");
     await u.click(screen.getByRole("button", { name: /customise test chart/i }));
     await u.click(screen.getByRole("button", { name: "Bars" }));
     await u.click(screen.getByRole("button", { name: "Sunset palette" }));
@@ -40,12 +40,12 @@ describe("ChartCard customisation", () => {
     second.unmount();
 
     render(card("w2")); // another workspace has its own settings
-    expect(screen.getByTestId("state")).toHaveTextContent("area|orbit|b");
+    expect(screen.getByTestId("state")).toHaveTextContent("area|bloom|b");
 
     await u.click(screen.getByRole("button", { name: /customise test chart/i }));
     await u.click(screen.getByRole("button", { name: "Bars" }));
     await u.click(screen.getByRole("button", { name: /reset to default/i }));
-    expect(screen.getByTestId("state")).toHaveTextContent("area|orbit|b");
+    expect(screen.getByTestId("state")).toHaveTextContent("area|bloom|b");
   });
   it("shows error, loading and empty states instead of the chart", () => {
     const { rerender } = render(<ChartCard ws="w" id="e" title="T" types={["area"]} status={{ error: new Error("boom"), onRetry: () => {} }}>{() => <i>chart</i>}</ChartCard>);

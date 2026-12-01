@@ -7,7 +7,7 @@ const GlassScene = lazy(() => import("./GlassScene"));
 function Nav() {
   return (
     <header className="m-nav">
-      <Link to="/" className="m-brand"><span className="brand-mark"><i /></span>ORBIT</Link>
+      <Link to="/" className="m-brand"><span className="brand-mark"><i /></span>BLOOM</Link>
       <nav>
         <Link to={{ pathname: "/", hash: "#how" }} className="m-link">How it works</Link>
         <Link to={{ pathname: "/", hash: "#offers" }} className="m-link">What we offer</Link>
@@ -20,7 +20,7 @@ function Nav() {
 }
 
 function Foot() {
-  return <footer className="m-foot"><span>© ORBIT</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to={{ pathname: "/", hash: "#development" }}>Development</Link><Link to="/login">Log in</Link></footer>;
+  return <footer className="m-foot"><span>© BLOOM</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to={{ pathname: "/", hash: "#development" }}>Development</Link><Link to="/login">Log in</Link></footer>;
 }
 
 const steps = [
@@ -31,13 +31,13 @@ const steps = [
 const different = [
   { t: "Honest numbers", d: "Money in different currencies is never added together, and sample data is always clearly labelled as sample." },
   { t: "Yours alone", d: "Row-level security and workspace roles decide who can read or change anything. Secret keys never reach the browser." },
-  { t: "Charts you shape", d: "Pick the chart type, grouping and range, and ORBIT remembers your layout on your device." },
+  { t: "Charts you shape", d: "Pick the chart type, grouping and range, and BLOOM remembers your layout on your device." },
   { t: "No black box", d: "Every figure comes from records you can open and inspect, not a hidden model." },
 ];
 const offers = [
   { t: "Revenue", d: "Net revenue, MRR, ARR, expenses and profit, compared with the previous period and broken down by product, source or type." },
   { t: "Customers", d: "Every customer, what they have paid and how long they stay, with retention laid out cohort by cohort." },
-  { t: "Charts you shape", d: "Switch the chart type, grouping and range. ORBIT remembers your layout on your device." },
+  { t: "Charts you shape", d: "Switch the chart type, grouping and range. BLOOM remembers your layout on your device." },
   { t: "Workspaces & security", d: "A sealed workspace per business, with owner, admin and viewer roles and row-level security on every table." },
   { t: "Sample company", d: "Explore a clearly labelled sample business with 14 months of history before you connect anything real." },
 ];
@@ -81,7 +81,7 @@ function Offers() {
 
   return (
     <section id="offers" className="m-section m-offer">
-      <h2 className="m-offer-title">What ORBIT <b>offers</b></h2>
+      <h2 className="m-offer-title">What BLOOM <b>offers</b></h2>
       <p className="m-offer-lead">Revenue, customer and engineering intelligence in one calm place, built so every number can be traced back to a record you can open.</p>
       <h3 className="m-offer-sub">Explore our solutions</h3>
       <div className="m-tiles" ref={box}>
@@ -99,10 +99,10 @@ function Offers() {
   );
 }
 
-/** Thin glass-logo bar under the hero: the services ORBIT is built to connect to. Scrolls sideways when it doesn't fit. */
+/** Thin glass-logo bar under the hero: the services BLOOM is built to connect to. Scrolls sideways when it doesn't fit. */
 function Connects() {
   return (
-    <section className="m-connect" aria-label="Platforms ORBIT connects to">
+    <section className="m-connect" aria-label="Platforms BLOOM connects to">
       <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
         <defs>
           <linearGradient id="logo-glass" x1="0" y1="0" x2="1" y2="1">
@@ -113,7 +113,7 @@ function Connects() {
         </defs>
       </svg>
       <div className="m-connect-in">
-        <p className="m-connect-label">Connect ORBIT to</p>
+        <p className="m-connect-label">Connect BLOOM to</p>
         <ul className="m-logos">
           {LOGOS.map((l) => {
             const [, , w, h] = l.vb.split(" ").map(Number);
@@ -141,7 +141,7 @@ export function Landing() {
       <Nav />
       <section className="m-hero">
         <Suspense fallback={null}><GlassScene kind="ring" className="m-canvas" /></Suspense>
-        <h1 className="m-title"><span>revenue</span><span>&amp; customers</span><span>in orbit</span></h1>
+        <h1 className="m-title"><span>revenue</span><span>&amp; customers</span><span>in bloom</span></h1>
         <p className="m-sub">One calm place for the numbers that run your business, kept honest by design.</p>
         <a href="#how" className="m-pill read">Read more <b>↓</b></a>
       </section>
@@ -182,12 +182,12 @@ export function Landing() {
 const devOffers = [
   { s: "planned", t: "Deployment timeline", d: "Every deploy from your GitHub Actions workflows on one timeline, with who shipped it, when, and whether it passed." },
   { s: "planned", t: "Deploys beside revenue", d: "See each release marked on your revenue and customer charts, so \"what changed?\" has an answer you can point at." },
-  { s: "planned", t: "Delivery rhythm", d: "How often you ship and how long changes take to land, calculated from the deploys ORBIT records." },
+  { s: "planned", t: "Delivery rhythm", d: "How often you ship and how long changes take to land, calculated from the deploys BLOOM records." },
   { s: "live", t: "A foundation you can trust", d: "A standard Postgres database, row-level security on every table, workspace roles, and secret keys kept out of the browser." },
 ];
 const devSteps = [
   { n: "01", t: "Connect GitHub", d: "Add a workflow step to your repository that reports each deployment to your workspace." },
-  { n: "02", t: "ORBIT records deploys", d: "Each deploy becomes a record next to your revenue and customer data, in the same sealed workspace." },
+  { n: "02", t: "BLOOM records deploys", d: "Each deploy becomes a record next to your revenue and customer data, in the same sealed workspace." },
   { n: "03", t: "Read the impact", d: "Compare periods before and after a release and see what moved, on the charts you already use." },
 ];
 const solid = [
@@ -246,7 +246,7 @@ function DevelopmentSections() {
         <div>
           <p className="m-eyebrow">Development</p>
           <h2 className="m-h1">ship with the numbers in view</h2>
-          <p className="m-lead">Engineering and revenue usually live in different tools. ORBIT is being built to put them on one timeline, so every release can be read against what happened to the business.</p>
+          <p className="m-lead">Engineering and revenue usually live in different tools. BLOOM is being built to put them on one timeline, so every release can be read against what happened to the business.</p>
           <div className="m-actions"><Link to="/signup" className="m-pill solid">Start free</Link><a href="#dev-offer" className="m-pill">What's coming</a></div>
         </div>
         <Suspense fallback={null}><GlassScene kind="gyro" className="m-canvas-gyro" /></Suspense>
