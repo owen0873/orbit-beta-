@@ -241,6 +241,8 @@ const LIGHTS: Record<SceneKind, { ambient: [number, number]; key: [number, numbe
   knot: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
   gyro: { ambient: [0xffffff, 0], key: [0xffffff, 0, [0, 0, 1]] },
 };
+/** Bounding radius of models that must never be cropped by their box; the camera backs off until they fit. */
+const FIT: Partial<Record<SceneKind, number>> = { pie: 2.3, knot: 2.4, gyro: 2.7 };
 const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, knot: 7.4, gyro: 8.4 };
 
 export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {
@@ -265,7 +267,10 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     scene.add(new THREE.AmbientLight(L.ambient[0], L.ambient[1]));
     const key = new THREE.DirectionalLight(L.key[0], L.key[1]); key.position.set(...L.key[2]); scene.add(key);
 
-    const resize = () => { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    const resize = () => { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h;
+      const fit = FIT[kind];
+      if (fit) { const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); camera.position.z = (fit * 1.1) / (half * Math.min(1, camera.aspect)); }
+      camera.updateProjectionMatrix(); };
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
 
     let px = 0, py = 0, tx = 0, ty = 0;
