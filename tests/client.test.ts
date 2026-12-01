@@ -55,3 +55,9 @@ describe("errors", () => {
     expect(await api("GET", "/workspaces")).toEqual({ fn: "api_list_workspaces", args: {} });
   });
 });
+
+import { toApiError as _toApiError } from "../src/api/client";
+import { it as _it, expect as _expect } from "vitest";
+_it("maps permission denied (42501) to 403 so users are not signed out", () => {
+  _expect(_toApiError({ code: "42501", message: "permission denied for table x" }).status).toBe(403);
+});

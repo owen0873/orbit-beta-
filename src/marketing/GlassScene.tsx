@@ -1,0 +1,158 @@
+/**
+ * The two glass 3D models (a twisted ring and a pie whose slices rise and fall).
+ * Plain three.js, loaded lazily so signed-in users never download it. No external assets: the colourful
+ * reflections come from a small environment scene built in code.
+ */
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+export type SceneKind = "ring" | "pie";
+
+function makeEnvironment(renderer: THREE.WebGLRenderer) {
+  const env = new THREE.Scene();
+  env.add(new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: 0x080618, side: THREE.BackSide })));
+  const panel = (rgb: [number, number, number], w: number, h: number, pos: [number, number, number]) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), side: THREE.DoubleSide }));
+    m.position.set(...pos); m.lookAt(0, 0, 0); env.add(m);
+  };
+  panel([7, 0.7, 4.5], 9, 3.2, [-9, 4, 6]);     // magenta
+  panel([0.5, 1.4, 8], 9, 3.5, [9, -2, 5]);     // blue
+  panel([0.3, 5, 5.5], 7, 2.2, [0, -9, 3]);     // cyan
+  panel([8, 8, 9], 12, 2, [0, 11, -3]);         // white strip
+  panel([4.5, 0.6, 8], 7, 4, [-9, -4, -6]);     // violet
+  panel([1.2, 3.2, 7], 5, 5, [8, 6, -6]);       // indigo
+  const pm = new THREE.PMREMGenerator(renderer);
+  const tex = pm.fromScene(env, 0.02).texture;
+  pm.dispose();
+  env.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
+  return tex;
+}
+
+/** A torus whose tube has spiral ridges, so spinning it makes the ridges flow around the ring. */
+function ringGeometry(R = 1.5, r = 0.5, around = 320, tube = 96) {
+  const pos: number[] = []; const idx: number[] = [];
+  for (let i = 0; i < around; i++) {
+    const u = (i / around) * Math.PI * 2;
+    for (let j = 0; j < tube; j++) {
+      const v = (j / tube) * Math.PI * 2;
+      const ridge = 1 + 0.2 * Math.cos(3 * v + 7 * u);
+      const a = r * 1.25 * ridge, b = r * 0.85 * ridge;
+      const rad = R + a * Math.cos(v);
+      pos.push(rad * Math.cos(u), b * Math.sin(v), rad * Math.sin(u));
+    }
+  }
+  for (let i = 0; i < around; i++) for (let j = 0; j < tube; j++) {
+    const a = i * tube + j, b = ((i + 1) % around) * tube + j, c = ((i + 1) % around) * tube + ((j + 1) % tube), d = i * tube + ((j + 1) % tube);
+    idx.push(a, b, d, b, c, d);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
+function buildRing() {
+  const group = new THREE.Group();
+  const geo = ringGeometry();
+  const mat = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, metalness: 0.2, roughness: 0.09, transmission: 0.5, thickness: 1.4, ior: 1.6,
+    iridescence: 1, iridescenceIOR: 1.4, iridescenceThicknessRange: [150, 950], clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.9,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  group.add(mesh);
+  group.rotation.set(1.0, 0, -0.35);
+  return {
+    group, dispose: () => { geo.dispose(); mat.dispose(); },
+    update: (t: number, px: number, py: number) => {
+      mesh.rotation.y = t * 0.55;                      // the spin
+      group.rotation.x = 1.0 + Math.sin(t * 0.35) * 0.1 + py * 0.15;
+      group.rotation.z = -0.35 + Math.cos(t * 0.3) * 0.06 + px * 0.12;
+    },
+  };
+}
+
+function buildPie() {
+  const group = new THREE.Group();
+  const values = [0.30, 0.24, 0.19, 0.15, 0.12];
+  const R = 1.7, depth = 0.55, gap = 0.035;
+  const mats: THREE.Material[] = []; const geos: THREE.BufferGeometry[] = [];
+  const slices: { mesh: THREE.Mesh; dir: THREE.Vector3; phase: number; amp: number }[] = [];
+  let a0 = Math.PI * 0.1;
+  values.forEach((v, i) => {
+    const a1 = a0 + v * Math.PI * 2;
+    const s = new THREE.Shape(); s.moveTo(0, 0); s.absarc(0, 0, R, a0 + gap, a1 - gap, false); s.lineTo(0, 0);
+    const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.06, bevelSegments: 6, curveSegments: 48 });
+    g.rotateX(-Math.PI / 2); geos.push(g);
+    const m = new THREE.MeshPhysicalMaterial({
+      color: new THREE.Color().setHSL(0.58 + i * 0.07, 0.8, 0.55), metalness: 0.05, roughness: 0.06, transmission: 0.35, thickness: 1.0, ior: 1.5,
+      iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 700], clearcoat: 1, clearcoatRoughness: 0.03, envMapIntensity: 1.7,
+    });
+    mats.push(m);
+    const mesh = new THREE.Mesh(g, m);
+    const mid = (a0 + a1) / 2;
+    group.add(mesh);
+    slices.push({ mesh, dir: new THREE.Vector3(Math.cos(mid), 0, -Math.sin(mid)), phase: i * 1.35, amp: 0.3 + (i % 3) * 0.08 });
+    a0 = a1;
+  });
+  group.rotation.set(0.95, 0, 0.18);
+  return {
+    group, dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); },
+    update: (t: number, px: number, py: number) => {
+      slices.forEach((s, i) => {
+        const h = Math.sin(t * 1.05 + s.phase) * s.amp;                    // the slices rise and fall
+        s.mesh.position.set(s.dir.x * (0.05 + Math.max(0, h) * 0.2), h, s.dir.z * (0.05 + Math.max(0, h) * 0.2));
+        void i;
+      });
+      group.rotation.y = Math.sin(t * 0.3) * 0.35 + px * 0.2;
+      group.rotation.x = 0.95 + py * 0.12;
+    },
+  };
+}
+
+export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = host.current; if (!el) return;
+    let renderer: THREE.WebGLRenderer;
+    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" }); } catch { return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+    renderer.domElement.style.cssText = "width:100%;height:100%;display:block";
+    el.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.environment = makeEnvironment(renderer);
+    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60); camera.position.set(0, 0, kind === "ring" ? 7.6 : 8.2);
+    const obj = kind === "ring" ? buildRing() : buildPie();
+    scene.add(obj.group);
+    const key = new THREE.PointLight(0xff6bd6, 40, 30); key.position.set(-4, 3, 5); scene.add(key);
+    const rim = new THREE.PointLight(0x58a6ff, 40, 30); rim.position.set(4, -2, 4); scene.add(rim);
+
+    const resize = () => { const w = el.clientWidth || 1, h = el.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    const ro = new ResizeObserver(resize); ro.observe(el); resize();
+
+    let px = 0, py = 0, tx = 0, ty = 0;
+    const onMove = (e: PointerEvent) => { tx = (e.clientX / window.innerWidth - 0.5) * 2; ty = (e.clientY / window.innerHeight - 0.5) * 2; };
+    window.addEventListener("pointermove", onMove, { passive: true });
+
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const clock = new THREE.Clock(); let t = 0.6, raf = 0, visible = true;
+    const frame = () => {
+      raf = 0; if (!visible || document.hidden) return;
+      t += Math.min(clock.getDelta(), 0.05); px += (tx - px) * 0.05; py += (ty - py) * 0.05;
+      obj.update(t, px, py); renderer.render(scene, camera);
+      if (!reduce) raf = requestAnimationFrame(frame);
+    };
+    const start = () => { if (!raf) { clock.getDelta(); raf = requestAnimationFrame(frame); } };
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }, { threshold: 0.01 }); io.observe(el);
+    const onVis = () => { if (!document.hidden) start(); };
+    document.addEventListener("visibilitychange", onVis);
+    start();
+
+    return () => {
+      cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
+      window.removeEventListener("pointermove", onMove); document.removeEventListener("visibilitychange", onVis);
+      obj.dispose(); (scene.environment as THREE.Texture | null)?.dispose(); renderer.dispose(); renderer.domElement.remove();
+    };
+  }, [kind]);
+  return <div ref={host} className={className} aria-hidden="true" />;
+}

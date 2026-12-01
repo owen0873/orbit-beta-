@@ -889,5 +889,12 @@ begin
   end loop;
 end $$;
 
+-- Some Supabase projects don't grant table access to signed-in users by default. Grant it explicitly;
+-- row-level security still limits every user to their own workspaces.
+grant select on public.workspaces, public.workspace_members, public.connected_integrations, public.customers,
+  public.revenue_subscriptions, public.revenue_transactions, public.expenses, public.customer_activity,
+  public.repositories, public.repository_activity, public.deployments, public.deployment_events, public.sync_runs to authenticated;
+grant insert, update, delete on public.expenses to authenticated;
+
 -- Make the new functions visible to the API straight away.
 notify pgrst, 'reload schema';

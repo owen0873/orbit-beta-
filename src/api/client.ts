@@ -87,7 +87,7 @@ export function route(method: string, path: string, q: Query = {}, body?: unknow
 }
 
 // ── database errors → friendly ApiError ──────────────────────────────────────────────────────────────────
-const STATUS: Record<string, number> = { OR401: 401, OR403: 403, OR404: 404, OR409: 409, OR422: 422, PGRST301: 401, "42501": 401 };
+const STATUS: Record<string, number> = { OR401: 401, OR403: 403, OR404: 404, OR409: 409, OR422: 422, PGRST301: 401, "42501": 403 };
 export function toApiError(e: { message?: string; code?: string; details?: string | null }): ApiError {
   const code = e.code ?? "";
   const msg = e.message ?? "";

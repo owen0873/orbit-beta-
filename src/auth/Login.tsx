@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 import { supabaseConfigured } from "./supabase";
 import { Banner, Button, Field } from "../components/ui";
 
-export function Login() {
+export function Login({ initialMode = "in" }: { initialMode?: "in" | "up" }) {
   const { signIn, signUp } = useAuth();
-  const [mode, setMode] = useState<"in" | "up">("in");
+  const [mode, setMode] = useState<"in" | "up">(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -21,7 +22,7 @@ export function Login() {
   return (
     <div className="login">
       <form className="card login-card" onSubmit={submit}>
-        <div className="brand" style={{ padding: 0 }}><span className="brand-mark"><i /></span>ORBIT</div>
+        <Link to="/" className="brand" style={{ padding: 0 }}><span className="brand-mark"><i /></span>ORBIT</Link>
         <div><h2>{mode === "in" ? "Sign in" : "Create your account"}</h2><p className="muted">Revenue, customer and engineering intelligence in one place.</p></div>
         {!supabaseConfigured && (
           <Banner kind="bad">Sign-in isn't configured. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env.local</code> (or in Vercel → Environment Variables).</Banner>

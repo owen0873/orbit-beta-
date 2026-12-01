@@ -7,14 +7,26 @@ import { RevenuePage } from "./features/revenue/RevenuePage";
 import { CustomersPage } from "./features/customers/CustomersPage";
 import { IntegrationsPage } from "./features/integrations/IntegrationsPage";
 import { Spinner } from "./components/ui";
+import { HowItWorks, Landing } from "./marketing/Pages";
 
 export function App() {
   const { status } = useAuth();
   if (status === "loading") return <div className="login"><Spinner /></div>;
-  if (status === "signed-out") return <Login />;
+  if (status === "signed-out") return (
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/login" element={<Login initialMode="in" />} />
+      <Route path="/signup" element={<Login initialMode="up" />} />
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
   return (
     <Routes>
       <Route path="/" element={<WorkspaceRedirect />} />
+      <Route path="/how-it-works" element={<HowItWorks />} />
+      <Route path="/login" element={<Navigate to="/" replace />} />
+      <Route path="/signup" element={<Navigate to="/" replace />} />
       {/* Stripe sends people back to /integrations?stripe=connected without a workspace id */}
       <Route path="/integrations" element={<WorkspaceRedirect suffix="integrations" />} />
       <Route path="/:workspaceId" element={<WorkspaceGate />}>
