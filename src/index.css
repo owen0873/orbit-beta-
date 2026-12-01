@@ -190,7 +190,7 @@ table.t { width: 100%; border-collapse: collapse; }
 .m-lead { font-size: 18px; color: rgba(255,255,255,.72); max-width: 520px; margin: 0 0 28px; }
 .m-actions { display: flex; gap: 12px; flex-wrap: wrap; } .m-actions.center { justify-content: center; margin-top: 44px; }
 .m-grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; } .m-grid4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 18px; }
-.glass { padding: 26px; border-radius: 22px; background: #141418; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 20px 50px rgba(0,0,0,.35); transition: transform .3s, border-color .3s; }
+.glass { padding: 26px; border-radius: 0; background: #141418; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 20px 50px rgba(0,0,0,.35); transition: transform .3s, border-color .3s; }
 .glass:hover { transform: translateY(-6px); border-color: rgba(167,139,250,.5); }
 .glass h3 { font-size: 20px; margin: 10px 0 8px; } .glass p { margin: 0; color: rgba(255,255,255,.7); font-size: 15px; line-height: 1.55; }
 .m-num { font: 600 13px var(--font-head); letter-spacing: .16em; color: #f9a8d4; }
@@ -257,7 +257,7 @@ html { scroll-behavior: smooth; } .m-page [id] { scroll-margin-top: 20px; }
 .m-preview.in .pv-line { animation: pv-draw 1.6s cubic-bezier(.4,0,.2,1) forwards; } .m-preview.in .pv-area { animation: pv-fade 1.2s .5s forwards; } .m-preview.in .pv-pin { animation: pv-pop .6s cubic-bezier(.2,.9,.3,1.3) forwards; }
 @keyframes pv-draw { to { stroke-dashoffset: 0; } } @keyframes pv-fade { to { opacity: 1; } } @keyframes pv-pop { from { opacity: 0; transform: translateY(-10px) scale(.8); } to { opacity: 1; transform: none; } }
 .m-note.left { text-align: left; margin: 6px 4px 8px; }
-.m-solid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center; padding: 40px; border-radius: 28px; }
+.m-solid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; align-items: center; padding: 40px; border-radius: 0; }
 .m-solid .m-eyebrow { margin-bottom: 12px; }
 @media (max-width: 900px) { .m-solid { grid-template-columns: 1fr; padding: 26px; gap: 22px; } .m-canvas-gyro { height: 420px; } .m-dev-hero { min-height: 0; } }
 @media (prefers-reduced-motion: reduce) { .m-preview.in .pv-line, .m-preview.in .pv-area, .m-preview.in .pv-pin { animation: none; stroke-dashoffset: 0; opacity: 1; } }
