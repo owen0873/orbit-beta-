@@ -6,6 +6,8 @@ import { WorkspaceGate, WorkspaceRedirect } from "./workspace/WorkspaceContext";
 import { RevenuePage } from "./features/revenue/RevenuePage";
 import { CustomersPage } from "./features/customers/CustomersPage";
 import { IntegrationsPage } from "./features/integrations/IntegrationsPage";
+import { NewsPage } from "./features/news/NewsPage";
+import { PlannedPage } from "./features/planned/PlannedPage";
 import { Spinner } from "./components/ui";
 import { Landing } from "./marketing/Pages";
 
@@ -41,6 +43,16 @@ export function App() {
           <Route path="revenue" element={<RevenuePage />} />
           <Route path="customers" element={<CustomersPage />} />
           <Route path="integrations" element={<IntegrationsPage />} />
+          <Route path="development/deployments" element={<PlannedPage plan="deployments" />} />
+          <Route path="development/deploys-revenue" element={<PlannedPage plan="deploys-revenue" />} />
+          <Route path="development/delivery" element={<PlannedPage plan="delivery" />} />
+          <Route path="news" element={<NewsPage key="top" section="top" />} />
+          <Route path="news/business" element={<NewsPage key="business" section="business" />} />
+          <Route path="news/technology" element={<NewsPage key="technology" section="technology" />} />
+          <Route path="news/developers" element={<NewsPage key="developers" section="developers" />} />
+          <Route path="ads/campaigns" element={<PlannedPage plan="campaigns" />} />
+          <Route path="ads/spend" element={<PlannedPage plan="spend" />} />
+          <Route path="ads/audiences" element={<PlannedPage plan="audiences" />} />
           <Route path="*" element={<Navigate to="revenue" replace />} />
         </Route>
       </Route>

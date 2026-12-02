@@ -1,10 +1,23 @@
-import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useWorkspace, CreateWorkspaceForm, DemoWorkspaceButton } from "../workspace/WorkspaceContext";
 import { Badge, Button, Modal } from "../components/ui";
-import { IconLogout, IconMenu, IconPlug, IconPlus, IconRevenue, IconRocket, IconUsers } from "../components/icons";
+import { IconChevron, IconLogout, IconMenu, IconPlus } from "../components/icons";
 import { BrandMark } from "../components/BrandMark";
+import { NAV, sectionForPath } from "./nav";
+
+const CLOSED_KEY = "bloom.nav.closed";
+/** Sections the person has collapsed. Remembered in this browser only; if storage is blocked the sidebar just starts fully open. */
+function readClosed(): Set<string> {
+  try {
+    const v: unknown = JSON.parse(localStorage.getItem(CLOSED_KEY) ?? "[]");
+    return new Set(Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+  } catch { return new Set(); }
+}
+function saveClosed(s: Set<string>) {
+  try { localStorage.setItem(CLOSED_KEY, JSON.stringify([...s])); } catch { /* storage unavailable */ }
+}
 
 export function AppShell() {
   const { workspace, workspaces } = useWorkspace();
@@ -12,21 +25,51 @@ export function AppShell() {
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
   const [creating, setCreating] = useState(false);
+  const [closed, setClosed] = useState(readClosed);
+  const { pathname } = useLocation();
   const base = `/${workspace.id}`;
   const close = () => setOpen(false);
+  const active = sectionForPath(pathname, base);
+
+  // Going to a page opens its part of the sidebar, so you can always see where you are.
+  useEffect(() => {
+    if (!active) return;
+    setClosed((c) => {
+      if (!c.has(active)) return c;
+      const n = new Set(c); n.delete(active); saveClosed(n); return n;
+    });
+  }, [active]);
+  const toggle = (id: string) => setClosed((c) => {
+    const n = new Set(c);
+    if (n.has(id)) n.delete(id); else n.add(id);
+    saveClosed(n);
+    return n;
+  });
 
   return (
     <div className={`app${open ? " nav-open" : ""}`}>
       {open && <div className="scrim" style={{ zIndex: 39 }} onClick={close} />}
       <aside className="sidebar" aria-label="Main navigation">
         <div className="brand"><BrandMark />BLOOM</div>
-        <nav className="nav" onClick={close}>
-          <div className="nav-label">Intelligence</div>
-          <NavLink to={`${base}/revenue`}><IconRevenue />Revenue</NavLink>
-          <NavLink to={`${base}/customers`}><IconUsers />Customers</NavLink>
-          <button className="nav-item" disabled aria-disabled="true" title="Needs the GitHub integration (backend stage 5)" style={{ opacity: 0.55, cursor: "not-allowed" }}><IconRocket />Deployments<span className="soon">Soon</span></button>
-          <div className="nav-label">Workspace</div>
-          <NavLink to={`${base}/integrations`}><IconPlug />Integrations</NavLink>
+        <nav className="nav" aria-label="Sections" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); }}>
+          {NAV.map((sec) => {
+            const isOpen = !closed.has(sec.id);
+            const allSoon = sec.items.every((i) => i.soon); // a part that is entirely planned says so once, on its heading
+            return (
+              <div className="nav-sec" key={sec.id}>
+                <button type="button" className="nav-head" aria-expanded={isOpen} aria-controls={`nav-${sec.id}`} onClick={() => toggle(sec.id)}>
+                  <sec.icon /><span>{sec.label}</span>{allSoon && <span className="soon">Soon</span>}<IconChevron className="chev" />
+                </button>
+                {isOpen && (
+                  <div className="nav-sub" id={`nav-${sec.id}`}>
+                    {sec.items.map((it) => (
+                      <NavLink key={it.to} to={`${base}/${it.to}`} end={it.end}>{it.label}{it.soon && !allSoon && <span className="soon">Soon</span>}</NavLink>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </nav>
         <div className="sidebar-foot">
           <div className="muted trunc" style={{ padding: "6px 12px", fontSize: 12.5 }} title={email ?? ""}>{email ?? "Signed in"}</div>

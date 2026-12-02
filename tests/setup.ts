@@ -6,6 +6,6 @@ afterEach(() => cleanup());
 
 class RO { observe() {} unobserve() {} disconnect() {} }
 (globalThis as any).ResizeObserver = (globalThis as any).ResizeObserver ?? RO;
-if (!window.matchMedia) {
+if (typeof window !== "undefined" && !window.matchMedia) {
   (window as any).matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
 }

@@ -23,7 +23,7 @@ export function Login({ initialMode = "in" }: { initialMode?: "in" | "up" }) {
   }
 
   return (
-    <div className="login">
+    <div className="login glow">
       <Suspense fallback={null}><GlassScene kind="ring" className="m-canvas" /></Suspense>
       <form className="card login-card" onSubmit={submit}>
         <Link to="/" className="brand" style={{ padding: 0 }}><BrandMark />BLOOM</Link>
