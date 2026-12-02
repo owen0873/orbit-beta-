@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "./AuthProvider";
 import { supabaseConfigured } from "./supabase";
 import { Banner, Button, Field } from "../components/ui";
+import { BrandMark } from "../components/BrandMark";
 
 const GlassScene = lazy(() => import("../marketing/GlassScene"));
 
@@ -25,7 +26,7 @@ export function Login({ initialMode = "in" }: { initialMode?: "in" | "up" }) {
     <div className="login">
       <Suspense fallback={null}><GlassScene kind="ring" className="m-canvas" /></Suspense>
       <form className="card login-card" onSubmit={submit}>
-        <Link to="/" className="brand" style={{ padding: 0 }}><span className="brand-mark"><i /></span>BLOOM</Link>
+        <Link to="/" className="brand" style={{ padding: 0 }}><BrandMark />BLOOM</Link>
         <div><h2>{mode === "in" ? "Sign in" : "Create your account"}</h2><p className="muted">Revenue, customer and engineering intelligence in one place.</p></div>
         {!supabaseConfigured && (
           <Banner kind="bad">Sign-in isn't configured. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env.local</code> (or in Vercel → Environment Variables).</Banner>

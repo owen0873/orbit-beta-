@@ -2,12 +2,13 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import { Link, useLocation } from "react-router-dom";
 
 import { LOGOS } from "./logos";
+import { BrandMark } from "../components/BrandMark";
 const GlassScene = lazy(() => import("./GlassScene"));
 
 function Nav() {
   return (
     <header className="m-nav">
-      <Link to="/" className="m-brand"><span className="brand-mark"><i /></span>BLOOM</Link>
+      <Link to="/" className="m-brand"><BrandMark />BLOOM</Link>
       <nav>
         <Link to={{ pathname: "/", hash: "#how" }} className="m-link">How it works</Link>
         <Link to={{ pathname: "/", hash: "#offers" }} className="m-link">What we offer</Link>

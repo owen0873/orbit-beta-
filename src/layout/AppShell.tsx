@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthProvider";
 import { useWorkspace, CreateWorkspaceForm, DemoWorkspaceButton } from "../workspace/WorkspaceContext";
 import { Badge, Button, Modal } from "../components/ui";
 import { IconLogout, IconMenu, IconPlug, IconPlus, IconRevenue, IconRocket, IconUsers } from "../components/icons";
+import { BrandMark } from "../components/BrandMark";
 
 export function AppShell() {
   const { workspace, workspaces } = useWorkspace();
@@ -18,7 +19,7 @@ export function AppShell() {
     <div className={`app${open ? " nav-open" : ""}`}>
       {open && <div className="scrim" style={{ zIndex: 39 }} onClick={close} />}
       <aside className="sidebar" aria-label="Main navigation">
-        <div className="brand"><span className="brand-mark"><i /></span>BLOOM</div>
+        <div className="brand"><BrandMark />BLOOM</div>
         <nav className="nav" onClick={close}>
           <div className="nav-label">Intelligence</div>
           <NavLink to={`${base}/revenue`}><IconRevenue />Revenue</NavLink>
