@@ -12,7 +12,7 @@ function Nav() {
       <nav>
         <Link to={{ pathname: "/", hash: "#how" }} className="m-link">How it works</Link>
         <Link to={{ pathname: "/", hash: "#offers" }} className="m-link">What we offer</Link>
-        <Link to={{ pathname: "/", hash: "#development" }} className="m-link">Development</Link>
+        <Link to={{ pathname: "/", hash: "#development" }} className="m-link">Engineering</Link>
         <Link to="/signup" className="m-pill">Sign up</Link>
         <Link to="/login" className="m-pill">Log in</Link>
       </nav>
@@ -21,26 +21,26 @@ function Nav() {
 }
 
 function Foot() {
-  return <footer className="m-foot"><span>© BLOOM</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to={{ pathname: "/", hash: "#development" }}>Development</Link><Link to="/login">Log in</Link></footer>;
+  return <footer className="m-foot"><span>© BLOOM</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to={{ pathname: "/", hash: "#development" }}>Engineering</Link><Link to="/login">Log in</Link></footer>;
 }
 
 const steps = [
-  { n: "01", t: "Bring it in", d: "Create a workspace and load it with a labelled sample company, or connect sources as they become available. Each workspace is its own sealed space." },
-  { n: "02", t: "Organise it", d: "Customers, subscriptions, payments, refunds and expenses are stored as separate, linked records, so one customer's history is always one click away." },
-  { n: "03", t: "Make sense of it", d: "Revenue, retention and customer views are calculated from those records on demand. Filters live in the address bar, so any view can be shared exactly." },
+  { n: "01", t: "Collect", d: "Start with a labelled sample company today. Live sources, beginning with Stripe, are on the way and will feed the same workspace." },
+  { n: "02", t: "Organise", d: "Customers, subscriptions, payments, refunds and expenses become linked records in your own workspace, so a customer's full history is one click away." },
+  { n: "03", t: "Understand", d: "Revenue, MRR, retention, churn and lifetime value are calculated from those records on demand. Every filter is saved in the page address." },
 ];
 const different = [
-  { t: "Honest numbers", d: "Money in different currencies is never added together, and sample data is always clearly labelled as sample." },
-  { t: "Yours alone", d: "Row-level security and workspace roles decide who can read or change anything. Secret keys never reach the browser." },
-  { t: "Charts you shape", d: "Pick the chart type, grouping and range, and BLOOM remembers your layout on your device." },
-  { t: "No black box", d: "Every figure comes from records you can open and inspect, not a hidden model." },
+  { t: "Honest numbers", d: "Currencies are never added together, and sample data is always labelled. A workspace with no data shows none." },
+  { t: "Traceable figures", d: "Every figure comes from records you can open. Where a number is an estimate, BLOOM labels it as one." },
+  { t: "Private by design", d: "Each business gets its own workspace, and row-level security on every table keeps everyone else out." },
+  { t: "Shareable views", d: "Filters live in the page address, so any view can be bookmarked or sent as a link, and charts remember your layout." },
 ];
 const offers = [
-  { t: "Revenue", d: "Net revenue, MRR, ARR, expenses and profit, compared with the previous period and broken down by product, source or type." },
-  { t: "Customers", d: "Every customer, what they have paid and how long they stay, with retention laid out cohort by cohort." },
-  { t: "Charts you shape", d: "Switch the chart type, grouping and range. BLOOM remembers your layout on your device." },
-  { t: "Workspaces & security", d: "A sealed workspace per business, with owner, admin and viewer roles and row-level security on every table." },
-  { t: "Sample company", d: "Explore a clearly labelled sample business with 14 months of history before you connect anything real." },
+  { t: "Revenue intelligence", d: "Net revenue, MRR, ARR, expenses and profit, with growth against the previous period and breakdowns by product, source or type." },
+  { t: "Customer intelligence", d: "Every customer record, with retention, churn and lifetime value, and cohort charts that show who stays and who slips away." },
+  { t: "Engineering intelligence", d: "Planned. Deployments and delivery rhythm from GitHub Actions, set beside revenue so every release can be read against its impact." },
+  { t: "Business intelligence", d: "Trends, comparisons and a revenue forecast in one place. Compare with the previous period or last year, and shape any chart to your question." },
+  { t: "Sample company", d: "Try the dashboards on a clearly labelled company with 14 months of history, in a separate read-only workspace. Every number in it is invented." },
 ];
 
 /**
@@ -83,8 +83,8 @@ function Offers() {
   return (
     <section id="offers" className="m-section m-offer">
       <h2 className="m-offer-title">What BLOOM <b>offers</b></h2>
-      <p className="m-offer-lead">Revenue, customer and engineering intelligence in one calm place, built so every number can be traced back to a record you can open.</p>
-      <h3 className="m-offer-sub">Explore our solutions</h3>
+      <p className="m-offer-lead">One workspace for revenue, customer and engineering intelligence, with every number traceable to a record you can open.</p>
+      <h3 className="m-offer-sub">Explore what's inside</h3>
       <div className="m-tiles" ref={box}>
         {offers.map((o, i) => (
           <article key={o.t} ref={(el) => { tiles.current[i] = el; }} className={`m-tile${i === active ? " on" : ""}`} tabIndex={0}
@@ -103,7 +103,7 @@ function Offers() {
 /** Thin glass-logo bar under the hero: the services BLOOM is built to connect to. Scrolls sideways when it doesn't fit. */
 function Connects() {
   return (
-    <section className="m-connect" aria-label="Platforms BLOOM connects to">
+    <section className="m-connect" aria-label="Services BLOOM is planned to connect to">
       <svg width="0" height="0" aria-hidden="true" focusable="false" style={{ position: "absolute" }}>
         <defs>
           <linearGradient id="logo-glass" x1="0" y1="0" x2="1" y2="1">
@@ -114,7 +114,7 @@ function Connects() {
         </defs>
       </svg>
       <div className="m-connect-in">
-        <p className="m-connect-label">Connect BLOOM to</p>
+        <p className="m-connect-label">Planned connections</p>
         <ul className="m-logos">
           {LOGOS.map((l) => {
             const [, , w, h] = l.vb.split(" ").map(Number);
@@ -142,9 +142,9 @@ export function Landing() {
       <Nav />
       <section className="m-hero">
         <Suspense fallback={null}><GlassScene kind="ring" className="m-canvas" /></Suspense>
-        <h1 className="m-title"><span>revenue</span><span>&amp; customers</span><span>in bloom</span></h1>
-        <p className="m-sub">One calm place for the numbers that run your business, kept honest by design.</p>
-        <a href="#how" className="m-pill read">Read more <b>↓</b></a>
+        <h1 className="m-title"><span>your whole</span><span>business</span><span>in one place</span></h1>
+        <p className="m-sub">BLOOM is a business intelligence platform for founders and businesses, connecting revenue, customers and engineering.</p>
+        <a href="#how" className="m-pill read">See how <b>↓</b></a>
       </section>
 
       <Connects />
@@ -152,9 +152,9 @@ export function Landing() {
       <section id="how" className="m-section m-split">
         <div>
           <p className="m-eyebrow">How it works</p>
-          <h2 className="m-h1">how do we manage data?</h2>
-          <p className="m-lead">Every payment, customer, refund and cost lands in one tidy structure, scoped to your workspace and protected by row-level security. You see the same numbers we do.</p>
-          <div className="m-actions"><Link to="/signup" className="m-pill">Try sample data</Link></div>
+          <h2 className="m-h1">collect, organise, understand</h2>
+          <p className="m-lead">Your payments, subscriptions, customers and expenses live in different places. BLOOM brings them into one workspace and works out the numbers that matter.</p>
+          <div className="m-actions"><Link to="/signup" className="m-pill">Explore the sample company</Link></div>
         </div>
         <Suspense fallback={null}><GlassScene kind="pie" className="m-canvas-pie" /></Suspense>
       </section>
@@ -164,12 +164,12 @@ export function Landing() {
         </div>
       </section>
       <section className="m-section">
-        <p className="m-eyebrow">What makes us special</p>
+        <p className="m-eyebrow">Why you can trust it</p>
         <h2 className="m-h2">built to be believed</h2>
         <div className="m-grid4">
           {different.map((s) => <article key={s.t} className="glass"><h3>{s.t}</h3><p>{s.d}</p></article>)}
         </div>
-        <p className="m-note">Available in this version: revenue and customer analytics on sample data. Live payment connections and deployment tracking are on the way.</p>
+        <p className="m-note">Available today: revenue and customer analytics on a labelled sample company. Live payment connections and engineering intelligence are still being built.</p>
       </section>
 
       <Offers />
@@ -184,7 +184,7 @@ const devOffers = [
   { s: "planned", t: "Deployment timeline", d: "Every deploy from your GitHub Actions workflows on one timeline, with who shipped it, when, and whether it passed." },
   { s: "planned", t: "Deploys beside revenue", d: "See each release marked on your revenue and customer charts, so \"what changed?\" has an answer you can point at." },
   { s: "planned", t: "Delivery rhythm", d: "How often you ship and how long changes take to land, calculated from the deploys BLOOM records." },
-  { s: "live", t: "A foundation you can trust", d: "A standard Postgres database, row-level security on every table, workspace roles, and secret keys kept out of the browser." },
+  { s: "live", t: "A foundation you can trust", d: "A standard Postgres database, row-level security on every table, workspace roles and no secret keys in the browser." },
 ];
 const devSteps = [
   { n: "01", t: "Connect GitHub", d: "Add a workflow step to your repository that reports each deployment to your workspace." },
@@ -192,11 +192,11 @@ const devSteps = [
   { n: "03", t: "Read the impact", d: "Compare periods before and after a release and see what moved, on the charts you already use." },
 ];
 const solid = [
-  "Your data lives in a standard Postgres database",
-  "Row-level security guards every table",
-  "Owner, admin and viewer roles per workspace",
-  "Secret keys never reach the browser",
-  "Every figure traces back to a record you can open",
+  "Revenue: MRR, ARR, expenses and profit",
+  "Customers: retention, churn and lifetime value",
+  "A labelled sample company, 14 months deep",
+  "Charts you can reshape, compare and share",
+  "Row-level security on every table",
 ];
 
 function useInView<T extends HTMLElement>() {
@@ -245,16 +245,16 @@ function DevelopmentSections() {
     <>
       <section id="development" className="m-section m-split m-dev-hero">
         <div>
-          <p className="m-eyebrow">Development</p>
+          <p className="m-eyebrow">Engineering intelligence</p>
           <h2 className="m-h1">ship with the numbers in view</h2>
-          <p className="m-lead">Engineering and revenue usually live in different tools. BLOOM is being built to put them on one timeline, so every release can be read against what happened to the business.</p>
-          <div className="m-actions"><Link to="/signup" className="m-pill solid">Start free</Link><a href="#dev-offer" className="m-pill">What's coming</a></div>
+          <p className="m-lead">Deploys sit in one tool, revenue in another and customers in a third, so it's hard to say what a release changed. BLOOM is being built to put them on one timeline.</p>
+          <div className="m-actions"><Link to="/signup" className="m-pill solid">Get started</Link><a href="#dev-offer" className="m-pill">What's coming</a></div>
         </div>
         <Suspense fallback={null}><GlassScene kind="gyro" className="m-canvas-gyro" /></Suspense>
       </section>
 
       <section id="dev-offer" className="m-section">
-        <p className="m-eyebrow">What we offer for development</p>
+        <p className="m-eyebrow">What's planned for engineering</p>
         <h2 className="m-h2">from deploy to dollars</h2>
         <div className="m-grid2 m-dev-grid">
           {devOffers.map((o) => (
@@ -277,11 +277,11 @@ function DevelopmentSections() {
 
       <section className="m-section">
         <div className="glass m-solid">
-          <div><p className="m-eyebrow">Available today</p><h2 className="m-h2" style={{ marginBottom: 0 }}>built on solid ground</h2></div>
+          <div><p className="m-eyebrow">Available today</p><h2 className="m-h2" style={{ marginBottom: 0 }}>ready to explore</h2></div>
           <ul className="m-list">{solid.map((x) => <li key={x}>{x}</li>)}</ul>
         </div>
         <div className="m-actions center"><Link to="/signup" className="m-pill big">Create your workspace</Link></div>
-        <p className="m-note">Deployment tracking is in active planning and not yet available. Everything marked Available now works today.</p>
+        <p className="m-note">Engineering intelligence is still being planned. Everything marked Available now works today.</p>
       </section>
     </>
   );
