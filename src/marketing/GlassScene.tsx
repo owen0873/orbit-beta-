@@ -59,7 +59,7 @@ const SKY: Record<SceneKind, Sky> = {
 
 /* ------------------------------------------------------------------ ring */
 /** A rope-like ring: the tube has spiral ridges, so spinning it makes the ridges flow around the ring. */
-function ringGeometry(R = 1.5, a0 = 0.72, b0 = 0.5, around = 360, tube = 108, lobes = 6, twists = 11, depth = 0.17) {
+export function ringGeometry(R = 1.5, a0 = 0.72, b0 = 0.5, around = 264, tube = 144, lobes = 6, twists = 11, depth = 0.17) {
   const pos: number[] = []; const idx: number[] = [];
   for (let i = 0; i < around; i++) {
     const u = (i / around) * Math.PI * 2;
@@ -73,7 +73,7 @@ function ringGeometry(R = 1.5, a0 = 0.72, b0 = 0.5, around = 360, tube = 108, lo
   }
   for (let i = 0; i < around; i++) for (let j = 0; j < tube; j++) {
     const a = i * tube + j, b = ((i + 1) % around) * tube + j, c = ((i + 1) % around) * tube + ((j + 1) % tube), d = i * tube + ((j + 1) % tube);
-    idx.push(a, b, d, b, c, d);
+    idx.push(a, d, b, b, d, c); // wound so the faces look outwards: the front wall must be the one that is drawn
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
@@ -84,7 +84,7 @@ function buildRing() {
   const group = new THREE.Group();
   const geo = ringGeometry();
   const mat = new THREE.MeshPhysicalMaterial({
-    color: 0xffffff, metalness: 1, roughness: 0.17, envMapIntensity: 1.9,
+    color: 0xffffff, metalness: 1, roughness: 0.1, envMapIntensity: 1.9,
     iridescence: 0.55, iridescenceIOR: 1.35, iridescenceThicknessRange: [120, 520], clearcoat: 0.4, clearcoatRoughness: 0.08,
   });
   const mesh = new THREE.Mesh(geo, mat); group.add(mesh);
@@ -165,7 +165,7 @@ function buildPie() {
 
 /* ------------------------------------------------------------------ knot */
 /** A twisted chrome rope tied in a trefoil knot: same finish as the ring, smaller and denser. */
-function knotGeometry(segs = 420, tube = 84, r = 0.36, lobes = 5, twists = 9, depth = 0.16) {
+export function knotGeometry(segs = 320, tube = 112, r = 0.36, lobes = 5, twists = 9, depth = 0.16) {
   const pts: THREE.Vector3[] = [];
   for (let i = 0; i < 240; i++) {
     const u = (i / 240) * Math.PI * 2;
@@ -185,7 +185,7 @@ function knotGeometry(segs = 420, tube = 84, r = 0.36, lobes = 5, twists = 9, de
   }
   for (let i = 0; i < segs; i++) for (let j = 0; j < tube; j++) {
     const a = i * tube + j, b = ((i + 1) % segs) * tube + j, c = ((i + 1) % segs) * tube + ((j + 1) % tube), d = i * tube + ((j + 1) % tube);
-    idx.push(a, b, d, b, c, d);
+    idx.push(a, d, b, b, d, c); // wound so the faces look outwards: the front wall must be the one that is drawn
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
@@ -220,7 +220,7 @@ function buildGyro() {
   group.add(new THREE.Mesh(core, coreMat));
   const spec: [number, number, number, number, number][] = [[2.15, 0.24, 5, 9, 0.2], [1.62, 0.22, 5, -7, 0.2], [1.12, 0.2, 4, 6, 0.2]]; // radius, tube, lobes, twists, ridge depth
   const rings = spec.map(([R, r, lobes, twists, depth]) => {
-    const g = ringGeometry(R, r, r, 260, 56, lobes, twists, depth); geos.push(g);
+    const g = ringGeometry(R, r, r, 208, 72, lobes, twists, depth); geos.push(g);
     const holder = new THREE.Group(); holder.add(new THREE.Mesh(g, mat)); group.add(holder); return holder;
   });
   return {
@@ -243,6 +243,8 @@ const LIGHTS: Record<SceneKind, { ambient: [number, number]; key: [number, numbe
 };
 /** Bounding radius of models that must never be cropped by their box; the camera backs off until they fit. */
 const FIT: Partial<Record<SceneKind, number>> = { ring: 2.3, pie: 2.3, knot: 2.4, gyro: 2.7 };
+/** Lowest render resolution (as a fraction of the screen's pixels) before the animation is slowed to 30 fps instead. */
+const MIN_RATIO = 0.6;
 const CAMERA_Z: Record<SceneKind, number> = { ring: 7.6, pie: 7.8, knot: 7.4, gyro: 8.4 };
 
 export default function GlassScene({ kind, className }: { kind: SceneKind; className?: string }) {
@@ -278,14 +280,25 @@ export default function GlassScene({ kind, className }: { kind: SceneKind; class
     window.addEventListener("pointermove", onMove, { passive: true });
 
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const clock = new THREE.Clock(); let t = 0.6, raf = 0, visible = true, acc = 0, n = 0, ratio = renderer.getPixelRatio();
-    const frame = () => {
+    const clock = new THREE.Clock(); let t = 0.6, raf = 0, visible = true, ratio = renderer.getPixelRatio();
+    // Keeps the page smooth on weak graphics: first drop the resolution, and if even that is not enough draw at 30 fps.
+    let frames = 0, slow = 0, capped = false, lastDraw = 0; const samples: number[] = [];
+    const frame = (now: number) => {
       raf = 0; if (!visible || document.hidden) return;
+      if (capped && now - lastDraw < 30) { raf = requestAnimationFrame(frame); return; }
+      lastDraw = now;
       const dt = clock.getDelta(); t += Math.min(dt, 0.05);
-      acc += dt; n++;
-      if (n === 40) { // too slow? render at lower resolution (same look, fewer pixels)
-        if (acc / n > 0.026 && ratio > 0.75) { ratio = Math.max(0.75, ratio - 0.25); renderer.setPixelRatio(ratio); resize(); }
-        acc = 0; n = 0;
+      if (++frames > 12 && dt < 0.25) { // the first frames pay for compiling shaders, and a long pause is not slowness
+        samples.push(dt);
+        if (samples.length === 30) {
+          const median = samples.sort((a, b) => a - b)[15]; samples.length = 0;
+          slow = median > 0.022 ? slow + 1 : 0; // cannot hold 60 fps; one busy moment (page load, route change) is forgiven
+          if (slow >= 2 || median > 0.06) {
+            slow = 0;
+            if (ratio > MIN_RATIO) { ratio = Math.max(MIN_RATIO, ratio - (median > 0.04 ? 0.5 : 0.25)); renderer.setPixelRatio(ratio); resize(); }
+            else capped = true;
+          }
+        }
       }
       px += (tx - px) * 0.05; py += (ty - py) * 0.05;
       scene.environmentRotation.y = t * 0.12;                              // reflections drift slowly, so the glass shimmers
