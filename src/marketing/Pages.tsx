@@ -69,7 +69,7 @@ function Offers() {
     const fit = () => { // size the model once per layout change, never during the tile animation
       const m = model.current; if (!m) return;
       const W = c.clientWidth, row = window.innerWidth > 900;
-      const size = Math.round(Math.min(row ? 0.92 * 1.7 * (W - 88) / 5.7 : W * 0.6, 420));
+      const size = Math.round(row ? Math.min(0.92 * 1.7 * (W - 88) / 5.7, 420) : Math.min(W * 0.6, 240)); // stacked tiles: capped so the shape never reaches the open tile's text
       m.style.width = m.style.height = `${size}px`; pos.current.ready = false; kick();
     };
     const ro = new ResizeObserver(fit); ro.observe(c); fit();

@@ -245,7 +245,7 @@ table.t { width: 100%; border-collapse: collapse; }
 .m-tile-body h3 { font: 500 clamp(20px,1.65vw,28px)/1.12 var(--font-body); margin: 0; letter-spacing: -.01em; }
 .m-tile-body p { margin: 0; max-height: 0; opacity: 0; overflow: hidden; color: rgba(255,255,255,.78); font-size: 15.5px; line-height: 1.55; transition: max-height .5s .1s, opacity .4s .15s, margin .4s; }
 .m-tile.on .m-tile-body p { max-height: 260px; opacity: 1; margin-top: 12px; }
-@media (max-width: 900px) { .m-tiles { flex-direction: column; align-items: stretch; min-height: 0; } .m-tile { height: 120px; justify-content: center; } .m-tile.on { height: 460px; justify-content: flex-end; } .m-plus { top: 31px; } }
+@media (max-width: 900px) { .m-tiles { flex-direction: column; align-items: stretch; min-height: 0; } .m-tile, .m-tile.on { flex: none; } .m-tile { height: 120px; justify-content: center; } .m-tile.on { height: 460px; justify-content: flex-end; } .m-plus { top: 31px; } }
 @media (prefers-reduced-motion: reduce) { .m-tile { transition: none; } }
 html { scroll-behavior: smooth; } .m-page [id] { scroll-margin-top: 20px; }
 .m-offer { padding-top: 90px; }
@@ -290,6 +290,28 @@ html { scroll-behavior: smooth; } .m-page [id] { scroll-margin-top: 20px; }
 .m-logo:hover path { fill: var(--tint); stroke: var(--tint); }
 @media (max-width: 700px) { .m-connect-in { flex-direction: column; align-items: stretch; gap: 8px; } .m-connect-label { text-align: center; } }
 @media (prefers-reduced-motion: reduce) { .m-logo, .m-logo path { transition: none; } }
+
+/* ---- phones: tighter vertical rhythm between the landing sections (tablet and desktop are untouched) ---- */
+@media (max-width: 700px) {
+  .m-hero { height: 100vh; height: 100svh; } /* svh = the visible height, so the hero fits above the phone's browser bar */
+  .m-section { padding-top: 30px; padding-bottom: 30px; }
+  .m-offer { padding-top: 30px; }
+  .m-page [id] { scroll-margin-top: 80px; } /* anchor jumps (See how, footer links) still land clear of the fixed nav */
+  .m-split { gap: 16px; }
+  .m-canvas-pie, .m-canvas-gyro { height: min(calc(100vw - 2 * max(18px, 4vw)), 420px); margin: -22px 0 -50px; pointer-events: none; } /* a square as wide as the column: the model keeps its size, and its empty margin tucks into the section padding so it doesn't read as a gap */
+  .m-h1, .m-split h2 { margin-bottom: 16px; }
+  .m-h2 { margin-bottom: 22px; }
+  .m-lead { margin-bottom: 22px; }
+  .m-offer-title { margin-bottom: 16px; }
+  .m-offer-lead { margin-bottom: 26px; }
+  .m-tiles { gap: 12px; margin-top: 16px; }
+  .m-tile { height: 96px; } .m-plus { top: 19px; } /* closed tiles: a slimmer row (the open tile keeps its 460px) */
+  .m-actions.center { margin-top: 28px; }
+  .m-note { margin-top: 16px; }
+}
+@media (max-width: 380px) {
+  .m-tile:not(.on) .m-tile-body { padding-right: 62px; } /* narrow phones: closed titles wrap before the + circle instead of running under it */
+}
 
 /* integrations: square tiles with no gaps */
 .int-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 0 1px 1px 0; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
