@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "./auth/AuthProvider";
 import { Login } from "./auth/Login";
+import { clearPublicTheme } from "./marketing/theme";
 import { AppShell } from "./layout/AppShell";
 import { WorkspaceGate, WorkspaceRedirect } from "./workspace/WorkspaceContext";
 import { RevenuePage } from "./features/revenue/RevenuePage";
@@ -13,6 +15,7 @@ import { Landing } from "./marketing/Pages";
 
 export function App() {
   const { status } = useAuth();
+  useEffect(() => { if (status === "signed-in") clearPublicTheme(); }, [status]); // the app is dark whatever was chosen on the public pages
   if (status === "loading") return <div className="login"><Spinner /></div>;
   if (status === "signed-out") return (
     <Routes>

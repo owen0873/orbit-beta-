@@ -4,10 +4,12 @@ import { useAuth } from "./AuthProvider";
 import { supabaseConfigured } from "./supabase";
 import { Banner, Button, Field } from "../components/ui";
 import { BrandMark } from "../components/BrandMark";
+import { ThemeToggle, usePublicTheme } from "../marketing/theme";
 
 const GlassScene = lazy(() => import("../marketing/GlassScene"));
 
 export function Login({ initialMode = "in" }: { initialMode?: "in" | "up" }) {
+  const theme = usePublicTheme();
   const { signIn, signUp } = useAuth();
   const [mode, setMode] = useState<"in" | "up">(initialMode);
   const [email, setEmail] = useState("");
@@ -23,10 +25,11 @@ export function Login({ initialMode = "in" }: { initialMode?: "in" | "up" }) {
   }
 
   return (
-    <div className="login glow">
+    <div className="login glow" data-theme={theme}>
       <Suspense fallback={null}><GlassScene kind="ring" className="m-canvas" /></Suspense>
       <form className="card login-card" onSubmit={submit}>
         <Link to="/" className="brand" style={{ padding: 0 }}><BrandMark />BLOOM</Link>
+        <ThemeToggle className="login-theme" />
         <div><h2>{mode === "in" ? "Sign in" : "Create your account"}</h2><p className="muted">One workspace for your revenue, customers and engineering.</p></div>
         {!supabaseConfigured && (
           <Banner kind="bad">Sign-in isn't configured. Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_ANON_KEY</code> in <code>.env.local</code> (or in Vercel → Environment Variables).</Banner>

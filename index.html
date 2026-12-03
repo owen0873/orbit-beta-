@@ -5,6 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0b0c10" />
+    <script>
+      /* Public pages open in the light theme unless the visitor chose dark. This runs before the first paint, so there is no dark flash.
+         A saved sign-in (a Supabase session in localStorage) skips it: the signed-in app is always dark. */
+      (function () {
+        var t = "light";
+        try {
+          if (localStorage.getItem("bloom-theme") === "dark") t = "dark";
+          for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf("sb-") === 0 && k.slice(-11) === "-auth-token") return; }
+        } catch (e) {} /* storage blocked: nobody can be signed in, so the default theme applies */
+        document.documentElement.setAttribute("data-pub", t);
+        if (t === "light") { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", "#f7f6fb"); }
+      })();
+    </script>
     <title>BLOOM</title>
     <meta name="description" content="BLOOM is a business intelligence platform for founders and businesses. Revenue, customer and engineering intelligence in one workspace." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import { Link, useLocation } from "react-router-dom";
 
 import { LOGOS } from "./logos";
+import { ThemeToggle, usePublicTheme } from "./theme";
 import { BrandMark } from "../components/BrandMark";
 const GlassScene = lazy(() => import("./GlassScene"));
 
@@ -13,6 +14,7 @@ function Nav() {
         <Link to={{ pathname: "/", hash: "#how" }} className="m-link">How it works</Link>
         <Link to={{ pathname: "/", hash: "#offers" }} className="m-link">What we offer</Link>
         <Link to={{ pathname: "/", hash: "#development" }} className="m-link">Engineering</Link>
+        <ThemeToggle />
         <Link to="/signup" className="m-pill">Sign up</Link>
         <Link to="/login" className="m-pill">Log in</Link>
       </nav>
@@ -131,6 +133,7 @@ function Connects() {
 }
 
 export function Landing() {
+  const theme = usePublicTheme();
   const { hash, key } = useLocation();
   useEffect(() => { // nav links arrive as /#how, /#offers or /#development
     if (!hash) { window.scrollTo(0, 0); return; }
@@ -138,7 +141,7 @@ export function Landing() {
     return () => window.clearTimeout(id);
   }, [hash, key]);
   return (
-    <div className="m-page" id="top">
+    <div className="m-page" id="top" data-theme={theme}>
       <Nav />
       <section className="m-hero">
         <Suspense fallback={null}><GlassScene kind="ring" className="m-canvas" /></Suspense>
