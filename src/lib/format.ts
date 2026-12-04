@@ -53,6 +53,14 @@ export const dateTime = (iso: string | null | undefined) =>
     ? parse(iso).toLocaleString("en", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC"
     : DASH;
 
+/** "Dec 3, 10:49 PM" for table rows (UTC; the page says so). The year is added only when it isn't the current one. */
+export function dateTimeShort(iso: string | null | undefined, now: number = Date.now()): string {
+  if (!iso) return DASH;
+  const d = parse(iso);
+  const sameYear = d.getUTCFullYear() === new Date(now).getUTCFullYear();
+  return d.toLocaleString("en", { month: "short", day: "numeric", ...(sameYear ? {} : { year: "numeric" }), hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+}
+
 export function timeAgo(iso: string | null | undefined, now: number = Date.now()): string {
   if (!iso) return "never";
   const s = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
@@ -64,3 +72,23 @@ export function timeAgo(iso: string | null | undefined, now: number = Date.now()
 }
 
 export const titleCase = (s: string) => s.replace(/[_-]+/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** A length of time in plain words: 45s, 3m 12s, 1h 5m. */
+export function duration(seconds: number | null | undefined): string {
+  if (seconds == null) return DASH;
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return s % 60 ? `${m}m ${s % 60}s` : `${m}m`;
+  const h = Math.floor(m / 60);
+  return m % 60 ? `${h}h ${m % 60}m` : `${h}h`;
+}
+
+/** Hours as hours up to two days, then as days: 5.5 h, 3.2 days. */
+export function hoursText(h: number | null | undefined): string {
+  if (h == null) return DASH;
+  return h < 48 ? `${h.toFixed(h < 10 ? 1 : 0)} h` : `${(h / 24).toFixed(1)} days`;
+}
+
+/** Only web links from the data are ever turned into links on the page. */
+export const safeHref = (u: string | null | undefined): string | undefined => (u && /^https:\/\//i.test(u) ? u : undefined);

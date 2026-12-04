@@ -9,6 +9,7 @@ import { ChartCard, PartsChart, SeriesChart } from "../../components/charts";
 import { dateLong, dateShort, int, monthLabel, money, percent } from "../../lib/format";
 import { TransactionsCard } from "./TransactionsCard";
 import { ExpensesCard } from "./ExpensesCard";
+import { labelOf } from "../integrations/providers";
 
 export function RevenuePage() {
   const { workspace } = useWorkspace();
@@ -30,7 +31,9 @@ export function RevenuePage() {
   const expenses = useExpenses(ws, filters);
 
   const s = summary.data;
-  const noData = !!s && !s.is_demo && (!s.data_status.stripe_connected || !s.data_status.has_transactions);
+  const noData = !!s && !s.is_demo && (!(s.data_status.revenue_connected ?? s.data_status.stripe_connected) || !s.data_status.has_transactions);
+  // only offer the sources that are actually connected (plus whichever one the address already asks for)
+  const sources = Array.from(new Set([...(s?.data_status.sources ?? (s?.data_status.stripe_connected ? ["stripe"] : [])), ...(filters.source ? [filters.source] : [])]));
   const fm = (v: number) => money(v, cur, { compact: true });
   const loading = summary.isLoading;
   const prevLabel = s?.comparison ? `vs ${dateShort(s.comparison.start)} – ${dateShort(s.comparison.end)}` : undefined;
@@ -55,7 +58,8 @@ export function RevenuePage() {
       <FilterBar filters={filters} set={set} currencies={s?.available_currencies}>
         <label className="sr-only" htmlFor="f-source">Source</label>
         <select id="f-source" className="select" value={filters.source ?? ""} onChange={(e) => set({ source: e.target.value || undefined })}>
-          <option value="">All sources</option><option value="stripe">Stripe</option>
+          <option value="">All sources</option>
+          {sources.map((x) => <option key={x} value={x}>{labelOf(x)}</option>)}
         </select>
         {breakdown.data && by === "product" && (
           <>
@@ -86,7 +90,7 @@ export function RevenuePage() {
         <ChartCard ws={ws} id="rev-over-time" title="Revenue over time" sub={`${({ day: "Daily", week: "Weekly", month: "Monthly" } as const)[interval]} net revenue`}
           types={["area", "line", "bar"]} defaults={{ type: "area", hidden: ["gross_revenue", "refunds"] }} series={[{ key: "net_revenue", label: "Net revenue" }, { key: "gross_revenue", label: "Gross revenue" }, { key: "refunds", label: "Refunds", color: "#f87171" }]}
           extra={<Segmented label="Interval" value={interval} onChange={setIntervalOverride} options={[{ id: "day", label: "Day" }, { id: "week", label: "Week" }, { id: "month", label: "Month" }]} />}
-          status={{ loading: !ready || series.isLoading, error: series.error, onRetry: () => series.refetch(), empty: noData || !tsData.length, emptyTitle: noData ? "No revenue data yet" : "No payments in this period", emptyText: noData ? "Connect Stripe to see revenue here." : "Try a wider date range." }}>
+          status={{ loading: !ready || series.isLoading, error: series.error, onRetry: () => series.refetch(), empty: noData || !tsData.length, emptyTitle: noData ? "No revenue data yet" : "No payments in this period", emptyText: noData ? "Connect Stripe or Shopify to see revenue here." : "Try a wider date range." }}>
           {(st) => <SeriesChart ariaLabel="Revenue over time" data={tsData} xKey="period_start" xFmt={(v) => (interval === "month" ? monthLabel(v) : dateShort(v))} tipFmt={(v) => dateLong(v)} fmt={(v) => money(v, cur, { compact: true })}
             series={[{ key: "net_revenue", label: "Net revenue" }, { key: "gross_revenue", label: "Gross revenue" }, { key: "refunds", label: "Refunds", color: "#f87171" }]}
             settings={st} />}

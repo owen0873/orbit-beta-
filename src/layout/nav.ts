@@ -2,7 +2,15 @@ import type { ComponentType, SVGProps } from "react";
 import { IconBriefcase, IconCode, IconMegaphone, IconNews } from "../components/icons";
 import { NEWS_SECTIONS } from "../features/news/sections";
 
-export type NavItem = { label: string; /** path inside the workspace */ to: string; end?: boolean; soon?: boolean };
+export type NavItem = {
+  label: string;
+  /** path inside the workspace */
+  to: string;
+  end?: boolean;
+  soon?: boolean;
+  /** only workspace owners and admins see this page (bank data is that private) */
+  admin?: boolean;
+};
 export type NavSection = { id: string; label: string; icon: ComponentType<SVGProps<SVGSVGElement>>; items: NavItem[] };
 
 /** The sidebar: four parts, each with its own subsections. */
@@ -12,15 +20,20 @@ export const NAV: NavSection[] = [
     items: [
       { label: "Revenue", to: "revenue" },
       { label: "Customers", to: "customers" },
+      { label: "Store", to: "store" },
+      { label: "YouTube", to: "youtube" },
+      { label: "Banking", to: "banking", admin: true },
       { label: "Integrations", to: "integrations" },
     ],
   },
   {
     id: "development", label: "Development", icon: IconCode,
     items: [
-      { label: "Deployment timeline", to: "development/deployments", soon: true },
-      { label: "Deploys beside revenue", to: "development/deploys-revenue", soon: true },
-      { label: "Delivery rhythm", to: "development/delivery", soon: true },
+      { label: "Deployments", to: "development/deployments" },
+      { label: "Build failures", to: "development/builds" },
+      { label: "Activity", to: "development/activity" },
+      { label: "Deploys beside revenue", to: "development/deploys-revenue" },
+      { label: "Delivery rhythm", to: "development/delivery" },
     ],
   },
   {
@@ -36,6 +49,14 @@ export const NAV: NavSection[] = [
     ],
   },
 ];
+
+export const canManage = (role: string | null | undefined) => role === "owner" || role === "admin";
+
+/** The sidebar for one person: pages that are only for owners and admins are left out for everyone else. */
+export function navFor(role: string | null | undefined): NavSection[] {
+  const admin = canManage(role);
+  return NAV.map((s) => ({ ...s, items: s.items.filter((i) => !i.admin || admin) }));
+}
 
 /** Which part of the sidebar a URL belongs to ("/<workspace>/news/business" -> "news"). */
 export function sectionForPath(pathname: string, base: string): string | undefined {

@@ -39,7 +39,7 @@ export function CustomerTable({ ws, currency, currencies, noData }: { ws: string
           <option value="">Any activity</option><option value="30">Inactive 30+ days</option><option value="90">Inactive 90+ days</option><option value="180">Inactive 180+ days</option>
         </select>
       </div>} flush>
-      {noData && !filtered ? <EmptyState title="No customers yet">Customers appear here after Stripe syncs.</EmptyState>
+      {noData && !filtered ? <EmptyState title="No customers yet">Customers appear here after the first import from Stripe or Shopify.</EmptyState>
         : query.isLoading ? <div style={{ padding: 18 }}><Skeleton h={300} /></div>
         : query.isError ? <ErrorState error={query.error} onRetry={() => query.refetch()} />
         : !d?.items.length ? <EmptyState title={filtered ? "No customers match" : "No customers yet"} action={filtered ? <Button size="sm" onClick={() => { setQ(""); setStatus(""); setInactive(""); }}>Clear filters</Button> : undefined}>{filtered ? "Try different search terms or filters." : undefined}</EmptyState>

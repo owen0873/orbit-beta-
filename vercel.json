@@ -1,1 +1,5 @@
-{ "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }] }
+{
+  "functions": { "api/**/*.js": { "maxDuration": 60 } },
+  "crons": [{ "path": "/api/cron", "schedule": "17 4 * * *" }],
+  "rewrites": [{ "source": "/((?!api/).*)", "destination": "/index.html" }]
+}

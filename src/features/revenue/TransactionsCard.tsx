@@ -22,7 +22,7 @@ export function TransactionsCard({ ws, filters, currency, noData }: { ws: string
           <input className="input" style={{ paddingLeft: 30, width: 190 }} placeholder="Search customer or ID" aria-label="Search transactions" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
       </div>} flush>
-      {noData ? <EmptyState title="No transactions yet">Connect Stripe and run a sync to see payments here.</EmptyState>
+      {noData ? <EmptyState title="No transactions yet">Connect Stripe or Shopify to see payments here.</EmptyState>
         : query.isLoading ? <div style={{ padding: 18 }}><Skeleton h={240} /></div>
         : query.isError ? <ErrorState error={query.error} onRetry={() => query.refetch()} />
         : !rows.length ? <EmptyState title="No matching transactions">Try a wider date range or clear the search.</EmptyState>

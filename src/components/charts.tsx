@@ -32,22 +32,35 @@ export function colorsFor(series: SeriesDef[], s: ChartSettings): Record<string,
 }
 
 /** Time-series chart whose look (type, curve, grid, palette, visible series, height) is user-controlled via `settings`. */
-export function SeriesChart({ data, xKey, xFmt, tipFmt, series, fmt, settings, ariaLabel }: {
-  data: Record<string, any>[]; xKey: string; xFmt: (v: any) => string; tipFmt?: (v: any) => string; series: SeriesDef[]; fmt: (v: number) => string; settings: ChartSettings; ariaLabel: string;
+/** A vertical line at one x value (for example the day something shipped). Markers whose x isn't on the chart are skipped. */
+export interface Marker { x: string; label?: string; color?: string }
+
+/**
+ * `fitY` zooms a line or area chart to the range of its data instead of starting at zero. It is for running totals (subscribers,
+ * a balance) where the change is small next to the total, so a zero-based axis would draw a flat line. Bars always start at zero.
+ */
+export function SeriesChart({ data, xKey, xFmt, tipFmt, series, fmt, settings, ariaLabel, markers, fitY, allTicks }: {
+  data: Record<string, any>[]; xKey: string; xFmt: (v: any) => string; tipFmt?: (v: any) => string; series: SeriesDef[]; fmt: (v: number) => string; settings: ChartSettings; ariaLabel: string; markers?: Marker[]; fitY?: boolean;
+  /** label every point on the x axis (for a handful of named categories such as weekdays) instead of skipping some */
+  allTicks?: boolean;
 }) {
   const gid = useId().replace(/:/g, "");
   const colors = colorsFor(series, settings);
   const visible = series.filter((s) => !settings.hidden.includes(s.key));
   const height = SIZE_PX[settings.size];
   const curve = settings.curve === "smooth" ? "monotone" : settings.curve === "step" ? "stepAfter" : "linear";
-  const common = { data, margin: { top: 8, right: 22, left: 4, bottom: 0 } };
+  const common = { data, margin: { top: (markers ?? []).some((m) => m.label) ? 22 : 8, right: 22, left: 4, bottom: 0 } }; // room above the plot for marker labels
   const axes = (
     <>
       {settings.grid && <CartesianGrid stroke="rgba(255,255,255,.08)" strokeDasharray="3 6" vertical={false} />}
-      <XAxis dataKey={xKey} tickFormatter={xFmt} {...AXIS} tickLine={false} axisLine={{ stroke: "rgba(255,255,255,.1)" }} minTickGap={28} />
-      <YAxis tickFormatter={(v) => fmt(v)} {...AXIS} tickLine={false} axisLine={false} width={64} />
+      <XAxis dataKey={xKey} tickFormatter={xFmt} {...AXIS} tickLine={false} axisLine={{ stroke: "rgba(255,255,255,.1)" }} minTickGap={28} interval={allTicks ? 0 : "preserveEnd"} />
+      <YAxis tickFormatter={(v) => fmt(v)} {...AXIS} tickLine={false} axisLine={false} width={64} domain={fitY && settings.type !== "bar" && settings.type !== "stacked" ? ["auto", "auto"] : undefined} />
       <Tooltip content={<Tip fmt={fmt} series={series} labelFmt={tipFmt ?? xFmt} />} cursor={{ stroke: "rgba(167,139,250,.5)", strokeDasharray: "4 5" }} />
       <ReferenceLine y={0} stroke="rgba(255,255,255,.18)" />
+      {(markers ?? []).filter((m) => data.some((d) => d[xKey] === m.x)).map((m) => (
+        <ReferenceLine key={m.x} x={m.x} stroke={m.color ?? "rgba(244,114,182,.75)"} strokeDasharray="2 4"
+          label={markers!.length <= 40 && m.label ? { value: m.label, position: "top", fill: "rgba(255,255,255,.6)", fontSize: 10.5 } : undefined} />
+      ))}
     </>
   );
   let chart: ReactNode;

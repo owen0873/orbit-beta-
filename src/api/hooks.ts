@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { del, get, post, type Query } from "./client";
+import { ApiError, del, get, post, type Query } from "./client";
+import { connectProvider, disconnectIntegration, errorReason, getCatalog, syncIntegration, type ProviderId } from "./server";
 import type * as T from "./types";
 import type { Filters } from "../lib/useFilters";
 
@@ -37,35 +38,64 @@ export function useDeleteDemoWorkspace() {
 }
 
 // ── integrations ─────────────────────────────────────────────
+/** What this server can connect, and how (from the BLOOM server). */
+export const useCatalog = () => useQuery({ queryKey: ["catalog"], queryFn: ({ signal }) => getCatalog(signal), staleTime: 5 * 60_000, retry: false });
 export const useIntegrations = (ws: string) =>
-  useQuery({ queryKey: ["integrations", ws], queryFn: () => get<T.Integration[]>(`${W(ws)}/integrations`), refetchInterval: (q) => (q.state.data?.some((i) => i.status === "pending") ? 5000 : false) });
+  useQuery({
+    queryKey: ["integrations", ws],
+    queryFn: () => get<T.Integration[]>(`${W(ws)}/integrations`),
+    // while an import is under way the page keeps itself current
+    refetchInterval: (q) => (q.state.data?.some((i) => i.status === "pending" || i.syncing || (i.needs_continue && i.status === "connected")) ? 4000 : false),
+  });
 export const useSyncRuns = (ws: string, id: string | undefined) =>
   useQuery({
     queryKey: ["sync-runs", ws, id], enabled: !!id,
     queryFn: () => get<T.SyncRun[]>(`${W(ws)}/integrations/${id}/sync-runs`),
     refetchInterval: (q) => (q.state.data?.some((r) => r.status === "running") ? 3000 : false),
   });
-export const useConnectStripe = (ws: string) => useMutation({ mutationFn: () => post<{ url: string }>(`${W(ws)}/integrations/stripe/connect`) });
-export function useSyncIntegration(ws: string) {
+/** Everything that shows synced data, so a finished sync refreshes the pages. (Not the workspace list, the catalog or the news.) */
+export const invalidateData = (qc: ReturnType<typeof useQueryClient>) =>
+  qc.invalidateQueries({ predicate: (q) => !["workspaces", "catalog", "news"].includes(String(q.queryKey[0])) });
+
+export function useConnect(ws: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => post<unknown>(`${W(ws)}/integrations/${id}/sync`),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ["sync-runs", ws] }); qc.invalidateQueries({ queryKey: ["integrations", ws] }); },
+    mutationFn: (v: { provider: ProviderId; method: string; fields: Record<string, string> }) => connectProvider({ workspace_id: ws, ...v }),
+    onSuccess: (r) => { if ("status" in r) void invalidateData(qc); },
+  });
+}
+export function useSyncNow(ws: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => syncIntegration(ws, id),
+    onSettled: () => { void invalidateData(qc); },
   });
 }
 export function useDisconnect(ws: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (v: { id: string; deleteData: boolean }) => del(`${W(ws)}/integrations/${v.id}`, { delete_data: v.deleteData }),
-    onSuccess: () => qc.invalidateQueries(),
+    mutationFn: async (v: { id: string; deleteData: boolean }): Promise<{ viaServer: boolean }> => {
+      try {
+        await disconnectIntegration(ws, v.id, v.deleteData);
+        return { viaServer: true };
+      } catch (e) {
+        // If the server can't be reached the database can still forget the connection; the provider's own access then has to be removed by hand.
+        if (errorReason(e) === "no_server" || (e instanceof ApiError && e.status === 0)) {
+          await del(`${W(ws)}/integrations/${v.id}`, { delete_data: v.deleteData });
+          return { viaServer: false };
+        }
+        throw e;
+      }
+    },
+    onSuccess: () => { void qc.invalidateQueries(); },
   });
 }
 
 // ── revenue ──────────────────────────────────────────────────
 export const useRevenueSummary = (ws: string, f: Filters) =>
   useQuery({ queryKey: ["rev-summary", ws, f], queryFn: ({ signal }) => get<T.RevenueSummary>(`${W(ws)}/revenue/summary`, rangeQuery(f), signal), ...keep });
-export const useRevenueSeries = (ws: string, f: Filters, interval: string) =>
-  useQuery({ queryKey: ["rev-series", ws, f, interval], queryFn: ({ signal }) => get<T.Timeseries>(`${W(ws)}/revenue/timeseries`, rangeQuery(f, { interval, compare: undefined }), signal), ...keep });
+export const useRevenueSeries = (ws: string, f: Filters, interval: string, enabled = true) =>
+  useQuery({ queryKey: ["rev-series", ws, f, interval], enabled, queryFn: ({ signal }) => get<T.Timeseries>(`${W(ws)}/revenue/timeseries`, rangeQuery(f, { interval, compare: undefined }), signal), ...keep });
 export const useRevenueBreakdown = (ws: string, f: Filters, by: string) =>
   useQuery({ queryKey: ["rev-breakdown", ws, f, by], queryFn: ({ signal }) => get<T.Breakdown>(`${W(ws)}/revenue/breakdown`, rangeQuery(f, { by, compare: undefined }), signal), ...keep });
 export const useMrrHistory = (ws: string, currency?: string, source?: string) =>
@@ -118,3 +148,75 @@ export const useCustomers = (ws: string, p: CustomerListParams) =>
   useQuery({ queryKey: ["customers", ws, p], queryFn: ({ signal }) => get<T.CustomerPage>(C(ws), p as unknown as Query, signal), placeholderData: keepPreviousData });
 export const useCustomer = (ws: string, id: string | null) =>
   useQuery({ queryKey: ["customer", ws, id], enabled: !!id, queryFn: () => get<T.CustomerProfile>(`${C(ws)}/${id}`) });
+
+// ── store (Shopify) ──────────────────────────────────────────
+const dated = (f: Filters, extra: Query = {}): Query => ({ from: f.from, to: f.to, ...extra });
+export const useStoreSummary = (ws: string, f: Filters) =>
+  useQuery({ queryKey: ["store-summary", ws, f.from, f.to, f.compare, f.currency], queryFn: ({ signal }) => get<T.StoreSummary>(`${W(ws)}/store/summary`, dated(f, { compare: f.compare, currency: f.currency }), signal), ...keep });
+export const useStoreSeries = (ws: string, f: Filters, interval: string, enabled = true) =>
+  useQuery({ queryKey: ["store-series", ws, f.from, f.to, f.currency, interval], enabled, queryFn: ({ signal }) => get<T.StoreSeries>(`${W(ws)}/store/timeseries`, dated(f, { interval, currency: f.currency }), signal), ...keep });
+export interface ProductListParams { q?: string; sort: "revenue" | "units" | "title" | "inventory"; limit: number; offset: number }
+export const useStoreProducts = (ws: string, f: Filters, p: ProductListParams, enabled = true) =>
+  useQuery({ queryKey: ["store-products", ws, f.from, f.to, f.currency, p], enabled, queryFn: ({ signal }) => get<T.StoreProductPage>(`${W(ws)}/store/products`, dated(f, { currency: f.currency, ...p }), signal), placeholderData: keepPreviousData });
+export function useStoreOrders(ws: string, f: Filters, p: { q?: string; status?: string }, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: ["store-orders", ws, f.from, f.to, f.currency, p], enabled,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => get<T.StoreOrderPage>(`${W(ws)}/store/orders`, dated(f, { currency: f.currency, ...p, limit: 25, cursor: pageParam }), signal),
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+
+// ── channel (YouTube) ────────────────────────────────────────
+export const useChannelSummary = (ws: string, f: Filters, channel?: string) =>
+  useQuery({ queryKey: ["channel-summary", ws, f.from, f.to, f.compare, channel], queryFn: ({ signal }) => get<T.ChannelSummary>(`${W(ws)}/channel/summary`, dated(f, { compare: f.compare, channel }), signal), ...keep });
+export const useChannelSeries = (ws: string, f: Filters, interval: string, channel?: string) =>
+  useQuery({ queryKey: ["channel-series", ws, f.from, f.to, interval, channel], queryFn: ({ signal }) => get<T.ChannelSeries>(`${W(ws)}/channel/timeseries`, dated(f, { interval, channel }), signal), ...keep });
+
+// ── banking (Barclays) ───────────────────────────────────────
+export const useBankSummary = (ws: string, f: Filters, enabled = true) =>
+  useQuery({ queryKey: ["bank-summary", ws, f.from, f.to], enabled, retry: false, queryFn: ({ signal }) => get<T.BankSummary>(`${W(ws)}/bank/summary`, dated(f), signal), ...keep });
+export const useBankSeries = (ws: string, f: Filters, interval: string, p: { currency?: string; account?: string }, enabled = true) =>
+  useQuery({ queryKey: ["bank-series", ws, f.from, f.to, interval, p], enabled, retry: false, queryFn: ({ signal }) => get<T.BankSeries>(`${W(ws)}/bank/timeseries`, dated(f, { interval, ...p }), signal), ...keep });
+export function useBankTransactions(ws: string, f: Filters, p: { q?: string; direction?: string; account?: string }, enabled = true) {
+  return useInfiniteQuery({
+    queryKey: ["bank-transactions", ws, f.from, f.to, f.currency, p], enabled, retry: false,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => get<T.BankTransactionPage>(`${W(ws)}/bank/transactions`, dated(f, { currency: f.currency, ...p, limit: 25, cursor: pageParam }), signal),
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+
+// ── development (GitHub) ─────────────────────────────────────
+export const useDevSummary = (ws: string, f: Filters, repo?: string) =>
+  useQuery({ queryKey: ["dev-summary", ws, f.from, f.to, f.compare, repo], queryFn: ({ signal }) => get<T.DevSummary>(`${W(ws)}/dev/summary`, dated(f, { compare: f.compare, repo }), signal), ...keep });
+export const useDevSeries = (ws: string, f: Filters, interval: string, repo?: string) =>
+  useQuery({ queryKey: ["dev-series", ws, f.from, f.to, interval, repo], queryFn: ({ signal }) => get<T.DevSeries>(`${W(ws)}/dev/timeseries`, dated(f, { interval, repo }), signal), ...keep });
+export function useDeployments(ws: string, f: Filters, p: { kind?: string; status?: string; repo?: string; q?: string }) {
+  return useInfiniteQuery({
+    queryKey: ["deployments", ws, f.from, f.to, p],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => get<T.DeploymentPage>(`${W(ws)}/dev/deployments`, dated(f, { ...p, limit: 25, cursor: pageParam }), signal),
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+export function useDevActivity(ws: string, f: Filters, p: { type?: string; repo?: string; q?: string }) {
+  return useInfiniteQuery({
+    queryKey: ["dev-activity", ws, f.from, f.to, p],
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) => get<T.ActivityPage>(`${W(ws)}/dev/activity`, dated(f, { ...p, limit: 25, cursor: pageParam }), signal),
+    getNextPageParam: (last) => last.next_cursor ?? undefined,
+    placeholderData: keepPreviousData,
+  });
+}
+export const useRepositories = (ws: string, enabled = true) => useQuery({ queryKey: ["repositories", ws], enabled, queryFn: () => get<T.RepositoryList>(`${W(ws)}/dev/repositories`), staleTime: 30_000 });
+export function useSetTracking(ws: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; enabled: boolean }) => post<void>(`${W(ws)}/dev/repositories/${v.id}/tracking`, { enabled: v.enabled }),
+    onSuccess: () => { void invalidateData(qc); },
+  });
+}

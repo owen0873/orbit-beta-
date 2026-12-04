@@ -1,8 +1,8 @@
 /**
- * "Direct mode": the browser talks straight to Supabase. There is no separate BLOOM server.
- * Every request the app makes (`get("/workspaces/…/revenue/summary", {…})`) is translated here into one call to a
- * Postgres function (`api_revenue_summary`) from migrations/0005_direct_api.sql. Those functions run as the signed-in
- * user, check workspace membership, and are protected by row-level security. Nothing secret is ever in the browser.
+ * Reading data: the browser talks straight to Supabase. Every request the app makes (`get("/workspaces/…/revenue/summary", {…})`)
+ * is translated here into one call to a Postgres function (`api_revenue_summary`, see migrations/). Those functions run as the
+ * signed-in user, check workspace membership, and are protected by row-level security. Nothing secret is ever in the browser.
+ * Connecting accounts, syncing and disconnecting go to the BLOOM server instead (see server.ts), which holds the credentials.
  */
 import { supabase } from "../auth/supabase";
 
@@ -19,13 +19,12 @@ let onUnauthorized: () => void = () => {};
 export function configureApi(opts: { onUnauthorized?: () => void }) {
   if (opts.onUnauthorized) onUnauthorized = opts.onUnauthorized;
 }
+/** The sign-in is no longer valid (used by server.ts too). */
+export function handleUnauthorized() { onUnauthorized(); }
 
 export type Query = Record<string, string | number | boolean | null | undefined>;
 export type Args = Record<string, unknown>;
 export interface Call { fn: string; args: Args }
-
-/** Stripe / webhooks / background sync need server code and secrets, which the browser must never hold. */
-export const NEEDS_SERVER = "Connecting Stripe needs a server, which isn't part of this version yet. Open the demo workspace to explore BLOOM.";
 
 // ── path → database function ─────────────────────────────────────────────────────────────────────────────
 const UUID = "([0-9a-fA-F-]{36})";
@@ -49,6 +48,30 @@ export function route(method: string, path: string, q: Query = {}, body?: unknow
   if (method === "GET") {
     if ((m = path.match(re("/integrations")))) return { fn: "api_integrations", args: { p_ws: m[1] } };
     if ((m = path.match(re(`/integrations/${UUID}/sync-runs`)))) return { fn: "api_sync_runs", args: { p_ws: m[1], p_integration: m[2] } };
+    if ((m = path.match(re("/store/summary")))) return { fn: "api_store_summary", args: { ...range(m[1], q), p_compare: clean(q.compare) ?? "previous_period", p_currency: clean(q.currency) } };
+    if ((m = path.match(re("/store/timeseries")))) return { fn: "api_store_timeseries", args: { ...range(m[1], q), p_interval: clean(q.interval), p_currency: clean(q.currency) } };
+    if ((m = path.match(re("/store/products")))) {
+      return { fn: "api_store_products", args: { ...range(m[1], q), p_currency: clean(q.currency), p_q: clean(q.q), p_sort: clean(q.sort) ?? "revenue", p_limit: num(q.limit) ?? 25, p_offset: num(q.offset) ?? 0 } };
+    }
+    if ((m = path.match(re("/store/orders")))) {
+      return { fn: "api_store_orders", args: { ...range(m[1], q), p_q: clean(q.q), p_status: clean(q.status), p_currency: clean(q.currency), p_limit: num(q.limit) ?? 25, p_cursor: clean(q.cursor) } };
+    }
+    if ((m = path.match(re("/channel/summary")))) return { fn: "api_channel_summary", args: { ...range(m[1], q), p_compare: clean(q.compare) ?? "previous_period", p_channel: clean(q.channel) } };
+    if ((m = path.match(re("/channel/timeseries")))) return { fn: "api_channel_timeseries", args: { ...range(m[1], q), p_interval: clean(q.interval), p_channel: clean(q.channel) } };
+    if ((m = path.match(re("/bank/summary")))) return { fn: "api_bank_summary", args: range(m[1], q) };
+    if ((m = path.match(re("/bank/timeseries")))) return { fn: "api_bank_timeseries", args: { ...range(m[1], q), p_interval: clean(q.interval), p_currency: clean(q.currency), p_account: clean(q.account) } };
+    if ((m = path.match(re("/bank/transactions")))) {
+      return { fn: "api_bank_transactions", args: { p_ws: m[1], p_account: clean(q.account), p_from: clean(q.from), p_to: clean(q.to), p_direction: clean(q.direction), p_q: clean(q.q), p_currency: clean(q.currency), p_limit: num(q.limit) ?? 25, p_cursor: clean(q.cursor) } };
+    }
+    if ((m = path.match(re("/dev/summary")))) return { fn: "api_dev_summary", args: { ...range(m[1], q), p_compare: clean(q.compare) ?? "previous_period", p_repo: clean(q.repo) } };
+    if ((m = path.match(re("/dev/timeseries")))) return { fn: "api_dev_timeseries", args: { ...range(m[1], q), p_interval: clean(q.interval), p_repo: clean(q.repo) } };
+    if ((m = path.match(re("/dev/deployments")))) {
+      return { fn: "api_deployments", args: { ...range(m[1], q), p_kind: clean(q.kind), p_status: clean(q.status), p_repo: clean(q.repo), p_q: clean(q.q), p_limit: num(q.limit) ?? 25, p_cursor: clean(q.cursor) } };
+    }
+    if ((m = path.match(re("/dev/activity")))) {
+      return { fn: "api_dev_activity", args: { ...range(m[1], q), p_type: clean(q.type), p_repo: clean(q.repo), p_q: clean(q.q), p_limit: num(q.limit) ?? 25, p_cursor: clean(q.cursor) } };
+    }
+    if ((m = path.match(re("/dev/repositories")))) return { fn: "api_repositories", args: { p_ws: m[1] } };
     if ((m = path.match(re("/revenue/status")))) return { fn: "api_revenue_status", args: { p_ws: m[1], p_currency: clean(q.currency) } };
     if ((m = path.match(re("/revenue/summary")))) return { fn: "api_revenue_summary", args: { ...range(m[1], q), p_compare: clean(q.compare) ?? "previous_period", ...filters(q) } };
     if ((m = path.match(re("/revenue/timeseries")))) return { fn: "api_revenue_timeseries", args: { ...range(m[1], q), p_interval: clean(q.interval), ...filters(q) } };
@@ -77,7 +100,7 @@ export function route(method: string, path: string, q: Query = {}, body?: unknow
     if ((m = path.match(re("/expenses")))) {
       return { fn: "api_add_expense", args: { p_ws: m[1], p_category: b.category, p_amount_cents: b.amount_cents, p_currency: b.currency, p_incurred_on: b.incurred_on, p_note: clean(b.note as string) } };
     }
-    if (path.match(re("/integrations/stripe/connect")) || path.match(re(`/integrations/${UUID}/sync`))) throw new ApiError(501, NEEDS_SERVER);
+    if ((m = path.match(re(`/dev/repositories/${UUID}/tracking`)))) return { fn: "api_set_repository_tracking", args: { p_ws: m[1], p_repo: m[2], p_enabled: b.enabled !== false } };
   }
   if (method === "DELETE") {
     if ((m = path.match(re(`/expenses/${UUID}`)))) return { fn: "api_delete_expense", args: { p_ws: m[1], p_id: m[2] } };

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { ApiError } from "../api/client";
 import { IconAlert, IconArrowDown, IconArrowUp, IconInbox, IconX } from "./icons";
 import { signedPercent } from "../lib/format";
@@ -31,14 +31,21 @@ export function Delta({ value, invert, label }: { value: number | null | undefin
   );
 }
 
+/**
+ * A page that has nothing imported yet wraps its tiles in `<KpiEmpty.Provider value>`: every tile then reads "—" instead of a
+ * zero (which would claim "you made £0") or a blank, and drops its comparison, because there is nothing to compare.
+ */
+export const KpiEmpty = createContext(false);
+
 export function Kpi({ label, value, change, invert, foot, accent, loading, hint }: { label: string; value: ReactNode; change?: number | null; invert?: boolean; foot?: ReactNode; accent?: boolean; loading?: boolean; hint?: string }) {
+  const empty = useContext(KpiEmpty) && !loading;
   return (
     <div className={cx("card kpi", accent && "accent")}>
       <div className="kpi-label" title={hint}>{label}</div>
-      {loading ? <div className="skel" style={{ height: 30, width: "60%" }} /> : <div className="kpi-value num">{value}</div>}
+      {loading ? <div className="skel" style={{ height: 30, width: "60%" }} /> : <div className="kpi-value num">{empty ? "—" : value}</div>}
       <div className="kpi-foot">
-        {!loading && change !== undefined && <Delta value={change} invert={invert} />}
-        {!loading && foot}
+        {!loading && !empty && change !== undefined && <Delta value={change} invert={invert} />}
+        {!loading && !empty && foot}
       </div>
     </div>
   );

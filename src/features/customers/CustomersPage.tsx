@@ -24,10 +24,10 @@ export function CustomersPage() {
   const nvr = useNewVsReturning(ws, filters, interval);
   const retention = useRetention(ws);
   const segments = useSegments(ws, segBy, s?.currency);
-  const noData = !!s && !s.is_demo && (!s.data_status.stripe_connected || s.current.total_customers === 0);
+  const noData = !!s && !s.is_demo && (!(s.data_status.revenue_connected ?? s.data_status.stripe_connected) || s.current.total_customers === 0);
   const xf = (v: string) => (interval === "month" ? monthLabel(v) : dateShort(v));
   const cmp = s?.comparison ? `vs ${dateShort(s.comparison.start)} – ${dateShort(s.comparison.end)}` : undefined;
-  const emptyMsg = { empty: noData, emptyTitle: "No customers yet", emptyText: "Connect Stripe to sync your customers." };
+  const emptyMsg = { empty: noData, emptyTitle: "No customers yet", emptyText: "Connect Stripe or Shopify to see your customers." };
 
   return (
     <div className="page">

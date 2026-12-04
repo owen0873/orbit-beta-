@@ -1,11 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useWorkspace, CreateWorkspaceForm, DemoWorkspaceButton } from "../workspace/WorkspaceContext";
 import { Badge, Button, Modal } from "../components/ui";
 import { IconChevron, IconLogout, IconMenu, IconPlus } from "../components/icons";
 import { BrandMark } from "../components/BrandMark";
-import { NAV, sectionForPath } from "./nav";
+import { SyncProvider } from "../features/integrations/SyncProvider";
+import { navFor, sectionForPath } from "./nav";
 
 const CLOSED_KEY = "bloom.nav.closed";
 /** Sections the person has collapsed. Remembered in this browser only; if storage is blocked the sidebar just starts fully open. */
@@ -30,6 +31,7 @@ export function AppShell() {
   const base = `/${workspace.id}`;
   const close = () => setOpen(false);
   const active = sectionForPath(pathname, base);
+  const sections = useMemo(() => navFor(workspace.role), [workspace.role]);
 
   // Going to a page opens its part of the sidebar, so you can always see where you are.
   useEffect(() => {
@@ -47,12 +49,13 @@ export function AppShell() {
   });
 
   return (
+    <SyncProvider ws={workspace.id} demo={!!workspace.is_demo}>
     <div className={`app${open ? " nav-open" : ""}`}>
       {open && <div className="scrim" style={{ zIndex: 39 }} onClick={close} />}
       <aside className="sidebar" aria-label="Main navigation">
         <div className="brand"><BrandMark />BLOOM</div>
         <nav className="nav" aria-label="Sections" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); }}>
-          {NAV.map((sec) => {
+          {sections.map((sec) => {
             const isOpen = !closed.has(sec.id);
             const allSoon = sec.items.every((i) => i.soon); // a part that is entirely planned says so once, on its heading
             return (
@@ -94,5 +97,6 @@ export function AppShell() {
         <DemoWorkspaceButton onCreated={(w) => { setCreating(false); nav(`/${w.id}/revenue`); }} />
       </Modal>
     </div>
+    </SyncProvider>
   );
 }
