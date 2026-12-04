@@ -12,6 +12,8 @@ A React + TypeScript site (Vite) on Supabase, deployed on Vercel.
 ## Deploy
 Vercel: import the repo, leave Root Directory empty, add the settings from `.env.example`, deploy. Settings only apply to a *new* deployment, so redeploy after changing them.
 
+Uploading by hand on github.com: the "Upload files" page takes about 100 files at a time, and this project has more than that. Upload in two goes (`src`, `public` and the loose files first; then `api`, `migrations`, `docs` and `tests`). Only the last commit's Vercel build has to succeed.
+
 ## Connecting your tools
 **Business -> Integrations.** Everything is read-only, and credentials are encrypted on the server and never reach the browser.
 
