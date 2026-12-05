@@ -37,7 +37,29 @@ export function catalog(ctx) {
 // ---------------------------------------------------------------- shared pieces
 
 const appBase = (ctx, request) => ctx.config.appUrl ?? new URL(request.url).origin;
-const redirectUri = (ctx, request, provider) => `${appBase(ctx, request)}/api/integrations/callback/${provider}`;
+// Vercel only hands this function a single path segment after /api/integrations/ (anything with a second "/" never reaches it),
+// so the routes that need two parts are written as one, joined by "__": connect__stripe, callback__shopify, sync__<id>, disconnect__<id>.
+const redirectUri = (ctx, request, provider) => `${appBase(ctx, request)}/api/integrations/callback__${provider}`;
+
+const safeDecode = (s) => {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return s;
+  }
+};
+
+/**
+ * The route as a list of parts: ["providers"], ["connect", "stripe"], ["callback", "shopify"], [<id>, "sync"], [<id>, "disconnect"], ["refresh"].
+ * Understands the one-segment form Vercel delivers (connect__stripe) and the two-segment form (connect/stripe) used by tests and local dev.
+ */
+export function routeParts(pathname) {
+  const parts = pathname.replace(/^\/api\/integrations\/?/, "").split("/").filter(Boolean).map(safeDecode);
+  if (parts.length !== 1) return parts;
+  const m = /^(connect|callback|sync|disconnect)__(.+)$/.exec(parts[0]);
+  if (!m) return parts;
+  return m[1] === "sync" || m[1] === "disconnect" ? [m[2], m[1]] : [m[1], m[2]];
+}
 
 function appRedirect(ctx, request, workspaceId, params, cookies = []) {
   const path = workspaceId ? `/${workspaceId}/integrations` : "/integrations";
@@ -208,7 +230,7 @@ async function disconnect(ctx, request, id) {
 export async function handleIntegrations(ctx, request) {
   try {
     const url = new URL(request.url);
-    const parts = url.pathname.replace(/^\/api\/integrations\/?/, "").split("/").filter(Boolean).map((p) => decodeURIComponent(p));
+    const parts = routeParts(url.pathname);
     const method = request.method.toUpperCase();
 
     if (method === "GET" && parts[0] === "providers" && parts.length === 1) {

@@ -96,10 +96,11 @@ export const errorReason = (e: unknown): string | undefined => (e instanceof Api
 /** The settings a not-yet-configured server said it is missing. */
 export const errorMissing = (e: unknown): string[] => (e instanceof ApiError ? (e.detail as { missing?: string[] } | undefined)?.missing ?? [] : []);
 
+// Routes that need two parts are written as one ("connect__stripe"): Vercel only passes one path segment after /api/integrations/ to the function.
 export const getCatalog = (signal?: AbortSignal) => server<Catalog>("GET", "/providers", undefined, signal);
 export const connectProvider = (b: { workspace_id: string; provider: ProviderId; method: string; fields: Record<string, string> }) =>
-  server<ConnectResult>("POST", `/connect/${b.provider}`, { workspace_id: b.workspace_id, method: b.method, fields: b.fields });
-export const syncIntegration = (workspace_id: string, id: string) => server<SyncResult>("POST", `/${id}/sync`, { workspace_id });
+  server<ConnectResult>("POST", `/connect__${b.provider}`, { workspace_id: b.workspace_id, method: b.method, fields: b.fields });
+export const syncIntegration = (workspace_id: string, id: string) => server<SyncResult>("POST", `/sync__${id}`, { workspace_id });
 export const refreshWorkspace = (workspace_id: string) => server<{ results: SyncResult[] }>("POST", "/refresh", { workspace_id });
 export const disconnectIntegration = (workspace_id: string, id: string, delete_data: boolean) =>
-  server<{ status: "disconnected" }>("POST", `/${id}/disconnect`, { workspace_id, delete_data });
+  server<{ status: "disconnected" }>("POST", `/disconnect__${id}`, { workspace_id, delete_data });

@@ -17,11 +17,12 @@ You can set providers up one at a time. A provider that isn't set up shows as "n
 ## 1. One-time setup (do this first)
 
 1. **Database.** Supabase → SQL Editor → paste all of `migrations/0006_integrations.sql` → Run. (Needs 0001–0005 already run. Safe to run again.)
-2. **Make two secrets** (any terminal; or use any password generator for 32+ random characters):
+2. **Make two secrets.** Easiest, no terminal: run this in the Supabase SQL Editor and copy the two values it returns:
+   ```sql
+   select encode(gen_random_bytes(32), 'base64') as bloom_encryption_key,
+          encode(gen_random_bytes(32), 'hex')    as cron_secret;
    ```
-   openssl rand -base64 32     # → BLOOM_ENCRYPTION_KEY
-   openssl rand -hex 32        # → CRON_SECRET
-   ```
+   (Or in a terminal: `openssl rand -base64 32` for `BLOOM_ENCRYPTION_KEY`, `openssl rand -hex 32` for `CRON_SECRET`.)
 3. **Add the settings in Vercel.** Project → Settings → Environment Variables. Add each one for **Production** (and Preview if you use it), then **redeploy** (Deployments → ⋯ → Redeploy). Settings only take effect on a new deployment.
 4. **Check.** Open BLOOM → Integrations. If the page says *"This BLOOM server isn't fully set up yet. Missing: …"*, add what it lists.
 
@@ -34,13 +35,13 @@ For this deployment (swap the domain if you add a custom one, and set `APP_URL` 
 | Used by | Address |
 |---|---|
 | App / homepage URL | `https://orbit-beta-olive.vercel.app` |
-| Shopify redirect | `https://orbit-beta-olive.vercel.app/api/integrations/callback/shopify` |
-| GitHub callback | `https://orbit-beta-olive.vercel.app/api/integrations/callback/github` |
+| Shopify redirect | `https://orbit-beta-olive.vercel.app/api/integrations/callback__shopify` |
+| GitHub callback | `https://orbit-beta-olive.vercel.app/api/integrations/callback__github` |
 | GitHub webhook | `https://orbit-beta-olive.vercel.app/api/webhooks/github` |
-| Google redirect | `https://orbit-beta-olive.vercel.app/api/integrations/callback/youtube` |
-| Enable Banking redirect | `https://orbit-beta-olive.vercel.app/api/integrations/callback/barclays` |
+| Google redirect | `https://orbit-beta-olive.vercel.app/api/integrations/callback__youtube` |
+| Enable Banking redirect | `https://orbit-beta-olive.vercel.app/api/integrations/callback__barclays` |
 
-The pattern is always `<your address>/api/integrations/callback/<provider>`. For local testing add the same paths on `http://localhost:5173`.
+The pattern is always `<your address>/api/integrations/callback__<provider>` (two underscores: Vercel only passes one path segment to a function, so the route is written as one). For local testing add the same paths on `http://localhost:5173`.
 
 ---
 
@@ -247,6 +248,7 @@ A sync that can't finish in one go (big stores, long histories) saves its place 
 | You see | Why | Fix |
 |---|---|---|
 | *This BLOOM server isn't fully set up yet. Missing: …* | a required setting isn't in Vercel (or no redeploy since adding it) | add it, redeploy |
+| *The page could not be found* when connecting | the site's `api` folder and `src` folder are from different uploads (the page asks for an address the server doesn't have) | upload both again from the same zip set, wait for the Vercel build, hard refresh |
 | *BLOOM's database needs migration 0006* | migration not run | run `migrations/0006_integrations.sql` |
 | Provider tile says it's not set up on this server | that provider's settings are missing | add the settings listed in section 2 |
 | *That sign-in link expired or didn't match* | took over 10 minutes, or started on a different address than `APP_URL` | start again from the address in `APP_URL` |
