@@ -45,7 +45,7 @@ export function CreateWorkspaceForm({ onCreated, autoFocus }: { onCreated?: (w: 
 }
 
 /** `/` and the Stripe return URL (`/integrations?stripe=…`) carry no workspace id: pick one and keep the query string. */
-export function WorkspaceRedirect({ suffix = "revenue" }: { suffix?: string }) {
+export function WorkspaceRedirect({ suffix = "overview" }: { suffix?: string }) {
   const { data, isLoading, isError, error, refetch } = useWorkspaces();
   const { search } = useLocation();
   if (isLoading) return <FullPage><div className="row"><Spinner /> Loading your workspaces…</div></FullPage>;
@@ -75,7 +75,7 @@ export function WorkspaceGate() {
   const ws = data?.find((w) => w.id === workspaceId);
   if (!ws) {
     return data?.length
-      ? <FullPage><EmptyState title="Workspace not found" action={<a className="btn" href={`/${data[0].id}/revenue`}>Go to {data[0].name}</a>}>It doesn't exist or you aren't a member.</EmptyState></FullPage>
+      ? <FullPage><EmptyState title="Workspace not found" action={<a className="btn" href={`/${data[0].id}/overview`}>Go to {data[0].name}</a>}>It doesn't exist or you aren't a member.</EmptyState></FullPage>
       : <Navigate to="/" replace />;
   }
   return <WsCtx.Provider value={{ workspace: ws, workspaces: data! }}><Outlet /></WsCtx.Provider>;

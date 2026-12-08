@@ -45,6 +45,21 @@ export function route(method: string, path: string, q: Query = {}, body?: unknow
   if (path === "/workspaces/demo" && method === "POST") return { fn: "api_create_demo_workspace", args: {} };
   if (method === "DELETE" && (m = path.match(re("")))) return { fn: "api_delete_demo_workspace", args: { p_ws: m[1] } };
 
+  // team, invitations and the account (migration 0007)
+  if (path === "/invites/preview" && method === "POST") return { fn: "api_invite_preview", args: { p_token: b.token } };
+  if (path === "/invites/accept" && method === "POST") return { fn: "api_accept_invite", args: { p_token: b.token } };
+  if (path === "/account/delete" && method === "POST") return { fn: "api_delete_account", args: { p_confirm_email: b.email } };
+  if (method === "GET" && (m = path.match(re("/members")))) return { fn: "api_list_members", args: { p_ws: m[1] } };
+  if (method === "GET" && (m = path.match(re("/invites")))) return { fn: "api_list_invites", args: { p_ws: m[1] } };
+  if (method === "POST" && (m = path.match(re("/invites")))) return { fn: "api_create_invite", args: { p_ws: m[1], p_email: b.email, p_role: b.role } };
+  if (method === "DELETE" && (m = path.match(re(`/invites/${UUID}`)))) return { fn: "api_revoke_invite", args: { p_ws: m[1], p_id: m[2] } };
+  if (method === "POST" && (m = path.match(re(`/members/${UUID}/role`)))) return { fn: "api_set_member_role", args: { p_ws: m[1], p_user: m[2], p_role: b.role } };
+  if (method === "DELETE" && (m = path.match(re(`/members/${UUID}`)))) return { fn: "api_remove_member", args: { p_ws: m[1], p_user: m[2] } };
+  if (method === "POST" && (m = path.match(re("/leave")))) return { fn: "api_leave_workspace", args: { p_ws: m[1] } };
+  if (method === "POST" && (m = path.match(re("/transfer")))) return { fn: "api_transfer_ownership", args: { p_ws: m[1], p_user: b.user_id } };
+  if (method === "POST" && (m = path.match(re("/rename")))) return { fn: "api_rename_workspace", args: { p_ws: m[1], p_name: b.name } };
+  if (method === "POST" && (m = path.match(re("/delete")))) return { fn: "api_delete_workspace", args: { p_ws: m[1] } };
+
   if (method === "GET") {
     if ((m = path.match(re("/integrations")))) return { fn: "api_integrations", args: { p_ws: m[1] } };
     if ((m = path.match(re(`/integrations/${UUID}/sync-runs`)))) return { fn: "api_sync_runs", args: { p_ws: m[1], p_integration: m[2] } };
@@ -109,6 +124,14 @@ export function route(method: string, path: string, q: Query = {}, body?: unknow
   throw new ApiError(404, `Unknown request: ${method} ${path}`);
 }
 
+/** Which script adds a function, so "run the migration" can say which one. */
+export function migrationFor(message: string): string {
+  const fn = /public\.(\w+)/.exec(message)?.[1] ?? "";
+  if (/^api_(list_members|list_invites|create_invite|revoke_invite|invite_preview|accept_invite|set_member_role|remove_member|leave_workspace|transfer_ownership|rename_workspace|delete_workspace|delete_account)$/.test(fn)) return "migrations/0007_team_and_account.sql";
+  if (/^api_(store|channel|bank|dev|repositor|deployments|set_repository)/.test(fn)) return "migrations/0006_integrations.sql";
+  return "the newest script in migrations/ (0005 to 0007)";
+}
+
 // ── database errors → friendly ApiError ──────────────────────────────────────────────────────────────────
 const STATUS: Record<string, number> = { OR401: 401, OR403: 403, OR404: 404, OR409: 409, OR422: 422, PGRST301: 401, "42501": 403 };
 export function toApiError(e: { message?: string; code?: string; details?: string | null }): ApiError {
@@ -119,7 +142,7 @@ export function toApiError(e: { message?: string; code?: string; details?: strin
     return new ApiError(status, status === 401 ? "Your session has expired. Please sign in again." : msg, e);
   }
   if (code === "PGRST202" || /could not find the function/i.test(msg)) {
-    return new ApiError(500, "The database is missing the BLOOM functions. Run migrations/0005_direct_api.sql in the Supabase SQL Editor, then refresh.", e);
+    return new ApiError(500, `The database is missing a BLOOM function. Run ${migrationFor(msg)} in the Supabase SQL Editor, then refresh.`, e);
   }
   if (code === "42P01" || /relation .* does not exist/i.test(msg)) {
     return new ApiError(500, "The database tables are missing. Run the four migrations (0001-0004) and then 0005 in the Supabase SQL Editor.", e);

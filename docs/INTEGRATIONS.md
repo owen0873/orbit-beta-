@@ -16,7 +16,7 @@ You can set providers up one at a time. A provider that isn't set up shows as "n
 
 ## 1. One-time setup (do this first)
 
-1. **Database.** Supabase → SQL Editor → paste all of `migrations/0006_integrations.sql` → Run. (Needs 0001–0005 already run. Safe to run again.)
+1. **Database.** Supabase → SQL Editor → paste all of `migrations/0006_integrations.sql` → Run, then do the same with `migrations/0007_team_and_account.sql`. (Needs 0001–0005 already run. Both are safe to run again. 0007 adds teams, invitations, account deletion and the YouTube clean-up; without it those buttons say which script to run.)
 2. **Make two secrets.** Easiest, no terminal: run this in the Supabase SQL Editor and copy the two values it returns:
    ```sql
    select encode(gen_random_bytes(32), 'base64') as bloom_encryption_key,
@@ -24,7 +24,7 @@ You can set providers up one at a time. A provider that isn't set up shows as "n
    ```
    (Or in a terminal: `openssl rand -base64 32` for `BLOOM_ENCRYPTION_KEY`, `openssl rand -hex 32` for `CRON_SECRET`.)
 3. **Add the settings in Vercel.** Project → Settings → Environment Variables. Add each one for **Production** (and Preview if you use it), then **redeploy** (Deployments → ⋯ → Redeploy). Settings only take effect on a new deployment.
-4. **Check.** Open BLOOM → Integrations. If the page says *"This BLOOM server isn't fully set up yet. Missing: …"*, add what it lists.
+4. **Check.** Open `<your address>/api/health` in a browser. It lists what is working and, under `problems`, exactly what to fix (a missing setting, a script not yet run, a missing `CRON_SECRET`). It shows no secrets, only yes/no answers and the *names* of missing settings, and it is safe to leave public. A good answer starts `"status":"ok"`; `"degraded"` means it works but something optional is off; `"down"` means connecting can't work yet (and the page answers with HTTP 503, so an uptime monitor such as UptimeRobot's free plan can watch it). A healthy answer is cached for 30 seconds. BLOOM → Integrations says the same thing if the server isn't fully set up: *"Missing: …"*.
 
 > Back up `BLOOM_ENCRYPTION_KEY` somewhere safe (a password manager). If it's lost or changed, saved connections can't be decrypted and every provider has to be reconnected. Nothing else is lost.
 
@@ -219,6 +219,10 @@ BLOOM refreshes a connection when it's due, triggered by any of these:
 | YouTube | 3 h | 5 min | 2 years of daily figures |
 | Barclays | 6 h | 1 h | up to 2 years |
 
+**Clean-ups the daily job does** (this is why `CRON_SECRET` matters even if you never use an outside pinger):
+- **YouTube data when access is withdrawn.** If someone removes BLOOM from their Google account, the YouTube connection shows *Needs attention* with a date. If it isn't reconnected within **25 days**, the daily job deletes what it imported (Google's rules allow 30). Reconnecting earlier keeps everything. `/api/health` reports `youtube_cleanup: "overdue"` if this ever falls behind.
+- **Old invitations**, 30 days after they were used, cancelled or expired.
+
 A sync that can't finish in one go (big stores, long histories) saves its place and carries on at the next opportunity; the connection shows *Importing* until it's done. If a provider says "slow down", BLOOM waits as long as it asks. A failed sync keeps the last good data and shows what went wrong on the connection card.
 
 ---
@@ -230,6 +234,21 @@ A sync that can't finish in one go (big stores, long histories) saves its place 
 - Demo workspaces can't connect real accounts.
 - One provider account can feed one BLOOM workspace at a time (disconnect it first to move it).
 - **Disconnect** stops syncing and deletes BLOOM's copy of the credentials straight away, and revokes access at Google and at Barclays. You choose whether to keep or remove the imported data. For Stripe, Shopify and GitHub also remove BLOOM at the provider (roll the Stripe key, remove the Shopify app, uninstall the GitHub App).
+
+### Teams and roles
+
+Manage them in **Settings** (bottom of the sidebar). Every change is checked inside the database, not just hidden in the page.
+
+| Role | Can |
+|---|---|
+| **Owner** (one per workspace) | everything: invite admins, change anyone's role, hand the workspace over, delete it |
+| **Admin** | connect and disconnect services, see banking, rename the workspace, invite and manage members and viewers |
+| **Member** | see everything except banking, and log expenses |
+| **Viewer** | see everything except banking |
+
+- **Invitations are links.** BLOOM doesn't send email: the person inviting copies the link (shown once) and sends it themselves. A link works once, only when the invited address signs in or signs up, for 14 days. Making a new link for the same address cancels the old one. A workspace holds up to 50 people, counting open invitations.
+- **Deleting a workspace** disconnects each service first (asking it to cut BLOOM off, and deleting what was imported). If any can't be disconnected, nothing is deleted.
+- **Deleting an account** needs every workspace you own to be deleted or handed over first. Demo workspaces go with it.
 
 ## 6. Security notes
 
@@ -267,9 +286,27 @@ A sync that can't finish in one go (big stores, long histories) saves its place 
 
 If a provider changes its API, connecting or syncing can fail with that provider's own message. The messages are shown as received (shortened), which is usually enough to see what to adjust.
 
+## 8b. Sign-in emails (password reset, confirmation)
+
+These come from Supabase, not from BLOOM. In Supabase → Authentication → **URL Configuration**:
+- **Site URL**: `https://orbit-beta-olive.vercel.app` (your `APP_URL`). Without it, reset links point to `localhost`.
+- **Redirect URLs**: add `https://orbit-beta-olive.vercel.app/**`.
+
+Supabase's built-in email sender is for testing only: Supabase says it allows about 2 emails an hour (which "can change without notice") and refuses to deliver to anyone who isn't on your Supabase project's team. That covers password resets and sign-up confirmations alike, so **before anyone outside your own team signs up or resets a password, add an SMTP provider** under Authentication → **SMTP Settings** (many have a free tier; the limit then becomes 30 an hour by default).
+
+| You see | Why | Fix |
+|---|---|---|
+| Reset or confirmation email never arrives | the built-in sender only delivers to your Supabase project's team, at about 2 an hour; or the address has no account (BLOOM says the same either way, on purpose) | add SMTP; check spam |
+| Reset link opens the landing page or localhost | Site URL / Redirect URLs not set | set them as above |
+| *That reset link has expired or was already used* | links work once and for a short time | ask for a new one on the sign-in page |
+| *The database is missing a BLOOM function. Run migrations/0007…* | the team script hasn't been run | run it |
+| An invitation says it *can't be used* | expired, cancelled, already used, or replaced by a newer link | make a new one in Settings → Invite someone |
+| An invitation says *Wrong account* | signed in with a different address than the one invited | sign out, then sign in or sign up with the invited address |
+
 ## 9. What's not included yet
 
 - **Ads** (Campaigns, Spend & returns, Audiences) are still "planned". Nothing there is real data.
+- **Invitation emails.** There is no email service, so invitations are links the inviter sends. (Adding one means choosing a sender, such as Resend or your own SMTP, and verifying a domain.)
 - Stripe Connect platforms (many sub-accounts) and multi-store Shopify Plus setups aren't specially handled; connect each account separately.
 - GitHub: only the default branch's commits are counted; repositories added to an installation later show up on the next check, not instantly.
 - Barclaycard and other banks aren't offered; Barclays only.

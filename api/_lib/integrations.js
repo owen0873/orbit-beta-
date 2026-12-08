@@ -295,6 +295,35 @@ export async function handleWebhook(ctx, request, providerId) {
   }
 }
 
+/**
+ * Google's rules for YouTube data: once someone has withdrawn BLOOM's access, what was imported has to be deleted within 30
+ * days. A YouTube connection that has been failing for this many days is cleaned up by the daily job (the pages show the
+ * same deadline). Keep this in step with YOUTUBE_PURGE_DAYS in the front end.
+ */
+export const YOUTUBE_PURGE_DAYS = 25;
+
+/** Invitations nobody can use any more are deleted this many days after they were used, cancelled or expired. */
+export const INVITE_KEEP_DAYS = 30;
+
+/** Runs the daily clean-ups. None of them may stop the sync round, so a failure (for example migration 0007 not run yet) is only logged. */
+async function cleanUp(ctx) {
+  const out = { youtube: 0, invites: 0 };
+  const attempt = async (what, fn) => {
+    try {
+      return await fn();
+    } catch (e) {
+      out.failed = true;
+      ctx.log("error", `${what} failed`, { error: String(e?.message ?? e).slice(0, 200) });
+      return null;
+    }
+  };
+  const yt = await attempt("YouTube clean-up", () => ctx.db.rpc("svc_purge_revoked", { p_days: YOUTUBE_PURGE_DAYS }));
+  out.youtube = Number(yt?.youtube_purged) || 0;
+  if (out.youtube > 0) ctx.log("info", "deleted YouTube data after access stayed revoked", { connections: out.youtube });
+  out.invites = Number(await attempt("invitation clean-up", () => ctx.db.rpc("svc_purge_old_invites", { p_days: INVITE_KEEP_DAYS }))) || 0;
+  return out;
+}
+
 /** GET /api/cron — called by Vercel Cron (and, optionally, any outside scheduler) with `Authorization: Bearer <CRON_SECRET>`. */
 export async function handleCron(ctx, request) {
   try {
@@ -303,8 +332,9 @@ export async function handleCron(ctx, request) {
     if (!secret) throw new HttpError(503, "not_configured", "CRON_SECRET isn't set, so scheduled syncing is switched off.");
     const given = (request.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
     if (!given || !safeEqual(given, secret)) throw new HttpError(401, "unauthorized", "Wrong or missing cron secret.");
+    const purged = await cleanUp(ctx); // first, so a connection that is about to be cleaned up isn't synced again
     const results = await runDue(ctx);
-    return json({ checked: results.length, results: results.map((r) => ({ provider: r.provider, ran: !!r.ran, done: r.done, skipped: r.skipped, error: r.error })) });
+    return json({ checked: results.length, purged, results: results.map((r) => ({ provider: r.provider, ran: !!r.ran, done: r.done, skipped: r.skipped, error: r.error })) });
   } catch (e) {
     return errorResponse(ctx, e);
   }

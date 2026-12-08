@@ -86,6 +86,16 @@ export function ConnectModal({ ws, provider, reconnect, serverReady, serverMissi
             </Field>
           ))}
           {method.note && <p className="faint" style={{ fontSize: 12.5 }}>{method.note}</p>}
+          {provider.id === "youtube" && (
+            <p className="faint" style={{ fontSize: 12.5 }}>
+              BLOOM uses YouTube API Services. By connecting you agree to be bound by the{" "}
+              <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a>, and Google's{" "}
+              <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> applies to data Google holds.
+              You can remove BLOOM's access at any time in your{" "}
+              <a href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener noreferrer">Google security settings</a>.
+              How BLOOM handles your data: <a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.
+            </p>
+          )}
           {error && <p className="neg" role="alert">{error}</p>}
           <div className="row">
             <Button type="button" onClick={onClose}>Cancel</Button>

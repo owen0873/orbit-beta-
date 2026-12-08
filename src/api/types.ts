@@ -48,6 +48,8 @@ export interface Integration {
   progress: { step?: string; done?: number; total?: number; [k: string]: unknown } | null;
   syncing: boolean;
   last_run: IntegrationRun | null;
+  /** when it started failing (only while status is "error") */
+  error_since?: string | null;
 }
 /** Where one provider stands for a workspace (every data page carries this, so it can say so honestly). */
 export interface ProviderStatus { connected: boolean; error: boolean; last_synced_at: string | null; last_error: string | null; needs_continue: boolean; expires_at: string | null }
@@ -140,3 +142,11 @@ export interface RepositoryRow {
   pushed_at: string | null; deployments_30d: number; failed_builds_30d: number; commits_30d: number;
 }
 export interface RepositoryList { items: RepositoryRow[]; is_demo: boolean }
+
+// ── team and account ─────────────────────────────────────────
+export type Role = "owner" | "admin" | "member" | "viewer";
+export interface Member { user_id: string; email: string; role: Role; joined_at: string; is_you: boolean }
+export interface Invite { id: string; email: string; role: Exclude<Role, "owner">; created_at: string; expires_at: string; expired: boolean }
+/** What making an invitation returns. The token is in the link and is shown only now; BLOOM keeps nothing but a fingerprint of it. */
+export interface CreatedInvite { id: string; email: string; role: Exclude<Role, "owner">; expires_at: string; token: string }
+export interface InvitePreview { workspace_name: string; role: Exclude<Role, "owner">; invited_by: string | null; invited_email: string; matches_you: boolean; already_member: boolean }

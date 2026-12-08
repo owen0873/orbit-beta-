@@ -23,7 +23,7 @@ function Nav() {
 }
 
 function Foot() {
-  return <footer className="m-foot"><span>© BLOOM</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to={{ pathname: "/", hash: "#development" }}>Engineering</Link><Link to="/login">Log in</Link></footer>;
+  return <footer className="m-foot"><span>© BLOOM</span><Link to={{ pathname: "/", hash: "#how" }}>How it works</Link><Link to={{ pathname: "/", hash: "#offers" }}>What we offer</Link><Link to={{ pathname: "/", hash: "#development" }}>Engineering</Link><Link to="/login">Log in</Link><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></footer>;
 }
 
 const steps = [

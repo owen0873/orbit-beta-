@@ -26,3 +26,6 @@ export const IconCode = base(<path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4.500l-4 15" 
 export const IconNews = base(<><path d="M6 4h11a1 1 0 0 1 1 1v14H7a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2z" /><path d="M18 9h2a1 1 0 0 1 1 1v7a2 2 0 0 1-2 2h-1M8 8h6M8 12h6M8 16h3" /></>);
 export const IconMegaphone = base(<><path d="M4 10v4a1 1 0 0 0 1 1h2.500L16 19.500V4.500L7.500 9H5a1 1 0 0 0-1 1z" /><path d="M19 9.500a4 4 0 0 1 0 5M8 15l1 5h3l-1-4.500" /></>);
 export const IconExternal = base(<path d="M7 17 17 7M9 7h8v8" />);
+export const IconHome = base(<><path d="M4 11 12 4l8 7" /><path d="M6 10v10h12V10" /><path d="M10 20v-5h4v5" /></>);
+export const IconDownload = base(<><path d="M12 4v11M7 11l5 5 5-5" /><path d="M5 20h14" /></>);
+export const IconCopy = base(<><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>);

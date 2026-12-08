@@ -52,6 +52,15 @@ a { color: inherit; text-decoration: none; }
 .nav .soon { margin-left: auto; font: 500 10px var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
 .nav-head .soon + .chev { margin-left: 10px; }
 .sidebar-foot { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); }
+.nav-top { display: flex; align-items: center; gap: 11px; padding: 9px 14px; border: 1px solid transparent; border-radius: 99px; color: #fff; font: 600 12px var(--font-body); letter-spacing: .16em; text-transform: uppercase; transition: background .2s, border-color .2s; }
+.nav-top:hover { background: rgba(255,255,255,.06); }
+.nav-top > svg { width: 17px; height: 17px; flex: none; color: var(--accent); }
+.nav-top.active { background: rgba(139,110,255,.16); border-color: var(--edge-soft); }
+.sidebar-foot .nav-link { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border: 1px solid transparent; border-radius: 99px; color: var(--muted); font-size: 14px; transition: background .2s, color .2s, border-color .2s; }
+.sidebar-foot .nav-link > svg { width: 17px; height: 17px; flex: none; }
+.sidebar-foot .nav-link:hover { background: rgba(255,255,255,.07); color: #fff; }
+.sidebar-foot .nav-link.active { color: #fff; background: rgba(139,110,255,.16); border-color: var(--edge-soft); }
+.legal { display: flex; gap: 14px; padding: 6px 12px 2px; font-size: 12px; } .legal a { color: var(--faint); } .legal a:hover { color: #fff; }
 .sidebar-foot .btn { width: 100%; justify-content: flex-start; }
 .main { min-width: 0; display: flex; flex-direction: column; }
 .topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 14px 32px; background: linear-gradient(180deg, rgba(5,5,10,.82), rgba(5,5,10,.5)); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid rgba(255,255,255,.07); }
@@ -123,6 +132,9 @@ textarea.input { height: auto; padding: 10px 16px; border-radius: 18px; }
 .filterbar + .banner, .filterbar + .kpis { margin-top: -21px; }
 .filterbar > span { display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid var(--edge-soft); background: rgba(255,255,255,.03); color: var(--muted); }
 .check { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 3px 0; } .check input { accent-color: var(--accent); width: 15px; height: 15px; }
+/* links inside a sentence (the global `a` rule removes underlines, which would leave them looking like plain text) */
+.check a, .inline-link { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.inline-link { color: var(--text); } .inline-link:hover { text-decoration-thickness: 2px; }
 .swatches { display: flex; gap: 6px; flex-wrap: wrap; } .swatch { display: flex; padding: 4px; border: 1px solid var(--line-2); border-radius: 10px; cursor: pointer; background: none; gap: 2px; }
 .swatch[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); } .swatch i { width: 11px; height: 16px; display: block; border-radius: 3px; }
 
@@ -144,6 +156,16 @@ table.t { width: 100%; border-collapse: collapse; }
 .t td { padding: 13px 22px; border-bottom: 1px solid rgba(255,255,255,.06); white-space: nowrap; }
 .t tbody tr:last-child td { border-bottom: 0; } .t tbody tr { transition: background .15s; } .t tbody tr.click { cursor: pointer; } .t tbody tr.click:hover, .t tbody tr:hover { background: rgba(255,255,255,.04); }
 .t .r { text-align: right; }
+/* Team and invitation lists: on a phone the date column drops under the email, so the role and the remove / cancel button stay in view */
+.t td.cell-email { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+.show-sm { display: none; font-size: 12px; color: var(--faint); }
+@media (max-width: 640px) {
+  .t.tight th, .t.tight td { padding-left: 12px; padding-right: 12px; }
+  .t.tight th:first-child, .t.tight td:first-child { padding-left: 18px; }
+  .t.tight td.cell-email { max-width: none; white-space: normal; overflow-wrap: anywhere; }
+  .t.tight .hide-sm { display: none; }
+  .t.tight .show-sm { display: block; margin-top: 2px; }
+}
 .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; color: #0a0b0f; flex: none; }
 
 /* states */

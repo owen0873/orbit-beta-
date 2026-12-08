@@ -6,6 +6,7 @@ import type { ProviderId, SyncResult } from "../../api/server";
 import { Badge, Banner, Button, Card, EmptyState, ErrorState, Modal, Skeleton } from "../../components/ui";
 import { dateLong, dateTime, int, timeAgo, titleCase } from "../../lib/format";
 import { labelOf, logoOf, WHERE } from "./providers";
+import { purgeDate } from "./problems";
 import { useSync } from "./SyncProvider";
 
 export function ConnectionBadge({ i }: { i?: Pick<Integration, "status" | "syncing" | "needs_continue"> }) {
@@ -54,6 +55,7 @@ export function ConnectionCard({ ws, i, canManage, onReconnect, onFlash }: {
   const importing = i.status === "connected" && (i.syncing || i.needs_continue);
   const days = i.expires_at ? Math.ceil((Date.parse(i.expires_at) - Date.now()) / 86400000) : null;
   const expiring = i.status === "connected" && days !== null && days <= 14;
+  const purge = purgeDate(i);
   const limitedOrders = i.provider === "shopify" && i.status === "connected" && i.settings?.full_history === false;
   const where = WHERE[i.provider as ProviderId] ?? [];
   const progress = i.progress ?? null;
@@ -97,6 +99,7 @@ export function ConnectionCard({ ws, i, canManage, onReconnect, onFlash }: {
         </div>
       )}
       {i.status === "error" && <Banner kind="bad"><b>Needs attention.</b> {i.last_error ?? "BLOOM can't reach this account any more."}</Banner>}
+      {purge && <Banner kind="demo">Google requires YouTube data to be removed once access has been withdrawn for a while. <b>Reconnect by {dateLong(purge.toISOString())}</b> to keep what BLOOM imported. After that it is deleted, and connecting again imports it afresh.</Banner>}
       {expiring && <Banner kind="demo"><b>{label}'s permission {days! <= 0 ? "has ended" : `ends ${days === 1 ? "tomorrow" : `in ${days} days`}`}</b> ({dateLong(i.expires_at)}). Reconnect to keep the data coming.</Banner>}
       {i.status === "connected" && i.last_error && !expiring && <p className="faint conn-note">Last problem: {i.last_error}</p>}
       {limitedOrders && <p className="faint conn-note">Shopify shares only the last 60 days of orders with this connection, so older orders aren't in BLOOM. Importing them needs Shopify's read_all_orders approval (see docs/INTEGRATIONS.md).</p>}

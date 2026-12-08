@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { useWorkspace, CreateWorkspaceForm, DemoWorkspaceButton } from "../workspace/WorkspaceContext";
 import { Badge, Button, Modal } from "../components/ui";
-import { IconChevron, IconLogout, IconMenu, IconPlus } from "../components/icons";
+import { IconChevron, IconHome, IconLogout, IconMenu, IconPlus, IconSliders } from "../components/icons";
 import { BrandMark } from "../components/BrandMark";
 import { SyncProvider } from "../features/integrations/SyncProvider";
 import { navFor, sectionForPath } from "./nav";
@@ -55,6 +55,7 @@ export function AppShell() {
       <aside className="sidebar" aria-label="Main navigation">
         <div className="brand"><BrandMark />BLOOM</div>
         <nav className="nav" aria-label="Sections" onClick={(e) => { if ((e.target as HTMLElement).closest("a")) close(); }}>
+          <NavLink to={`${base}/overview`} className="nav-top"><IconHome /><span>Overview</span></NavLink>
           {sections.map((sec) => {
             const isOpen = !closed.has(sec.id);
             const allSoon = sec.items.every((i) => i.soon); // a part that is entirely planned says so once, on its heading
@@ -75,15 +76,17 @@ export function AppShell() {
           })}
         </nav>
         <div className="sidebar-foot">
+          <NavLink to={`${base}/settings`} className="nav-link" onClick={close}><IconSliders />Settings</NavLink>
           <div className="muted trunc" style={{ padding: "6px 12px", fontSize: 12.5 }} title={email ?? ""}>{email ?? "Signed in"}</div>
           <button className="nav-item btn ghost" style={{ width: "100%", justifyContent: "flex-start" }} onClick={() => void signOut()}><IconLogout />Sign out</button>
+          <div className="legal"><a href="/privacy.html" target="_blank" rel="noopener noreferrer">Privacy</a><a href="/terms.html" target="_blank" rel="noopener noreferrer">Terms</a></div>
         </div>
       </aside>
       <div className="main">
         <header className="topbar">
           <button className="btn icon ghost menu-btn" aria-label="Open menu" onClick={() => setOpen(true)}><IconMenu /></button>
           <label className="sr-only" htmlFor="ws-switch">Workspace</label>
-          <select id="ws-switch" className="select" value={workspace.id} onChange={(e) => nav(`/${e.target.value}/revenue`)} style={{ maxWidth: 240 }}>
+          <select id="ws-switch" className="select" value={workspace.id} onChange={(e) => nav(`/${e.target.value}/overview`)} style={{ maxWidth: 240 }}>
             {workspaces.map((w) => <option key={w.id} value={w.id}>{w.name}{w.is_demo ? " (demo)" : ""}</option>)}
           </select>
           <Button size="sm" variant="ghost" onClick={() => setCreating(true)}><IconPlus />New workspace</Button>
@@ -92,9 +95,9 @@ export function AppShell() {
         <Outlet />
       </div>
       <Modal open={creating} onClose={() => setCreating(false)} title="New workspace">
-        <CreateWorkspaceForm autoFocus onCreated={(w) => { setCreating(false); nav(`/${w.id}/revenue`); }} />
+        <CreateWorkspaceForm autoFocus onCreated={(w) => { setCreating(false); nav(`/${w.id}/overview`); }} />
         <hr style={{ border: 0, borderTop: "1px solid var(--line, #2a2e3a)", margin: "18px 0" }} />
-        <DemoWorkspaceButton onCreated={(w) => { setCreating(false); nav(`/${w.id}/revenue`); }} />
+        <DemoWorkspaceButton onCreated={(w) => { setCreating(false); nav(`/${w.id}/overview`); }} />
       </Modal>
     </div>
     </SyncProvider>

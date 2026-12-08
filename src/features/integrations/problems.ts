@@ -39,3 +39,15 @@ export function connectErrorText(e: unknown, provider: string): string {
   if (e.status >= 500 && !errorReason(e) && !e.message) return "Something went wrong. Please try again.";
   return e.message || problemText(errorReason(e), provider);
 }
+
+/**
+ * Google asks that YouTube data is deleted within 30 days of access being withdrawn. BLOOM's daily job deletes what a YouTube
+ * connection imported once it has been failing this many days (a margin inside those 30). Reconnecting before then keeps it all.
+ */
+export const YOUTUBE_PURGE_DAYS = 25;
+/** When that deletion will happen for a failing YouTube connection, or null when it doesn't apply. */
+export function purgeDate(i: { provider: string; status: string; error_since?: string | null }): Date | null {
+  if (i.provider !== "youtube" || i.status !== "error" || !i.error_since) return null;
+  const since = new Date(i.error_since).getTime();
+  return Number.isNaN(since) ? null : new Date(since + YOUTUBE_PURGE_DAYS * 86_400_000);
+}

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useWorkspace } from "../../workspace/WorkspaceContext";
 import { useFilters } from "../../lib/useFilters";
 import { useDebounced } from "../../lib/useDebounced";
-import { useStoreOrders, useStoreProducts, useStoreSeries, useStoreSummary, type ProductListParams } from "../../api/hooks";
+import { fetchStoreOrdersPage, useStoreOrders, useStoreProducts, useStoreSeries, useStoreSummary, type ProductListParams } from "../../api/hooks";
 import type { StoreOrder } from "../../api/types";
 import { FilterBar } from "../../components/FilterBar";
 import { IntervalSeg, axisLabel, useInterval, INTERVAL_LABEL } from "../../components/IntervalSeg";
@@ -11,6 +11,9 @@ import { ProviderBanner, sentence } from "../../components/Status";
 import { Badge, Button, Card, EmptyState, ErrorState, Kpi, KpiEmpty, Segmented, Skeleton } from "../../components/ui";
 import { ChartCard, PartsChart, SeriesChart } from "../../components/charts";
 import { dateLong, dateShort, dateTime, int, money } from "../../lib/format";
+import { ExportCsv } from "../../components/ExportCsv";
+import { csvName } from "../../lib/csv";
+import { STORE_ORDER_COLUMNS } from "../../lib/exports";
 
 const PAGE = 15;
 const ORDER_STATUS = ["paid", "pending", "authorized", "partially_paid", "partially_refunded", "refunded", "voided", "cancelled", "unfulfilled", "fulfilled"] as const;
@@ -185,6 +188,8 @@ function OrdersCard({ ws, f, ready, noData }: { ws: string; f: ReturnType<typeof
           {ORDER_STATUS.map((v) => <option key={v} value={v}>{sentence(v)}</option>)}
         </select>
         <SearchBox value={q} onChange={setQ} label="Search orders" placeholder="Order or customer" width={210} />
+        <ExportCsv name={csvName("store-orders", f.from, f.to)} columns={STORE_ORDER_COLUMNS} disabled={noData || !ready || !rows.length}
+          fetchPage={async (cursor) => { const p = await fetchStoreOrdersPage(ws, f, { q: dq || undefined, status: status || undefined }, cursor, 100); return { items: p.items, next: p.next_cursor ?? undefined }; }} />
       </div>} flush>
       {noData ? <EmptyState title="No orders yet">Connect Shopify to see orders here.</EmptyState>
         : !ready || query.isLoading ? <div style={{ padding: 18 }}><Skeleton h={240} /></div>

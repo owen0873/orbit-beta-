@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
-import { useCustomers, type CustomerListParams } from "../../api/hooks";
+import { fetchCustomersPage, useCustomers, type CustomerListParams } from "../../api/hooks";
 import type { CurrencyOut } from "../../api/schema-aliases";
 import { Avatar, Button, Card, EmptyState, ErrorState, Skeleton, StatusBadge } from "../../components/ui";
 import { IconArrowDown, IconArrowUp, IconSearch } from "../../components/icons";
 import { dateLong, int, money, timeAgo } from "../../lib/format";
 import { CustomerDrawer } from "./CustomerDrawer";
+import { ExportCsv } from "../../components/ExportCsv";
+import { csvName } from "../../lib/csv";
+import { CUSTOMER_COLUMNS } from "../../lib/exports";
 
 const PAGE = 25;
 const COLS: { key: string; label: string; sort?: string; right?: boolean }[] = [
@@ -38,6 +41,13 @@ export function CustomerTable({ ws, currency, currencies, noData }: { ws: string
         <select className="select" aria-label="Inactivity" value={inactive} onChange={(e) => { setInactive(e.target.value); setPage(0); }}>
           <option value="">Any activity</option><option value="30">Inactive 30+ days</option><option value="90">Inactive 90+ days</option><option value="180">Inactive 180+ days</option>
         </select>
+        <ExportCsv name={csvName("customers", filtered ? "filtered" : undefined)} columns={CUSTOMER_COLUMNS} disabled={noData && !filtered}
+          fetchPage={async (cursor) => {
+            const offset = cursor ? Number(cursor) : 0;
+            const p = await fetchCustomersPage(ws, { ...params, limit: 100, offset });
+            const taken = offset + p.items.length;
+            return { items: p.items.map((r) => ({ ...r, currency: p.currency })), next: p.items.length > 0 && taken < p.total ? String(taken) : undefined };
+          }} />
       </div>} flush>
       {noData && !filtered ? <EmptyState title="No customers yet">Customers appear here after the first import from Stripe or Shopify.</EmptyState>
         : query.isLoading ? <div style={{ padding: 18 }}><Skeleton h={300} /></div>

@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { useTransaction, useTransactions } from "../../api/hooks";
+import { fetchTransactionsPage, useTransaction, useTransactions } from "../../api/hooks";
 import type { Transaction } from "../../api/types";
 import type { Filters } from "../../lib/useFilters";
 import { Avatar, Badge, Button, Card, Drawer, EmptyState, ErrorState, Segmented, Skeleton, Spinner, StatusBadge } from "../../components/ui";
 import { IconSearch } from "../../components/icons";
+import { ExportCsv } from "../../components/ExportCsv";
+import { csvName } from "../../lib/csv";
+import { TRANSACTION_COLUMNS } from "../../lib/exports";
 import { dateTime, money, titleCase } from "../../lib/format";
 
 export function TransactionsCard({ ws, filters, currency, noData }: { ws: string; filters: Filters; currency: string; noData: boolean }) {
@@ -21,6 +24,8 @@ export function TransactionsCard({ ws, filters, currency, noData }: { ws: string
           <IconSearch width={14} height={14} style={{ position: "absolute", left: 10, color: "var(--faint)" }} />
           <input className="input" style={{ paddingLeft: 30, width: 190 }} placeholder="Search customer or ID" aria-label="Search transactions" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
+        <ExportCsv name={csvName("transactions", filters.from, filters.to)} columns={TRANSACTION_COLUMNS} disabled={noData || !rows.length}
+          fetchPage={async (cursor) => { const p = await fetchTransactionsPage(ws, filters, { q: q.trim() || undefined, type: type === "all" ? undefined : type }, cursor, 100); return { items: p.items, next: p.next_cursor ?? undefined }; }} />
       </div>} flush>
       {noData ? <EmptyState title="No transactions yet">Connect Stripe or Shopify to see payments here.</EmptyState>
         : query.isLoading ? <div style={{ padding: 18 }}><Skeleton h={240} /></div>

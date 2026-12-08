@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useWorkspace } from "../../workspace/WorkspaceContext";
 import { useFilters } from "../../lib/useFilters";
 import { useDebounced } from "../../lib/useDebounced";
-import { useBankSeries, useBankSummary, useBankTransactions } from "../../api/hooks";
+import { useBankSeries, useBankSummary, fetchBankTransactionsPage, useBankTransactions } from "../../api/hooks";
 import type { BankAccount, BankTransaction } from "../../api/types";
 import { FilterBar } from "../../components/FilterBar";
 import { INTERVAL_LABEL, IntervalSeg, axisLabel, useInterval } from "../../components/IntervalSeg";
@@ -12,6 +12,9 @@ import { Badge, Button, Card, EmptyState, ErrorState, Kpi, KpiEmpty, Skeleton } 
 import { ChartCard, SeriesChart } from "../../components/charts";
 import { canManage } from "../../layout/nav";
 import { dateLong, int, money, timeAgo } from "../../lib/format";
+import { ExportCsv } from "../../components/ExportCsv";
+import { csvName } from "../../lib/csv";
+import { BANK_COLUMNS } from "../../lib/exports";
 
 /** Bank data is the most private thing BLOOM holds, so only owners and admins get this page (the database enforces it too). */
 export function BankingPage() {
@@ -150,6 +153,8 @@ function TransactionsCard({ ws, f, accounts, ready, noData }: { ws: string; f: R
           </>
         )}
         <SearchBox value={q} onChange={setQ} label="Search transactions" placeholder="Search description" />
+        <ExportCsv name={csvName("bank-transactions", f.from, f.to)} columns={BANK_COLUMNS} disabled={noData || !ready || !rows.length}
+          fetchPage={async (cursor) => { const p = await fetchBankTransactionsPage(ws, f, { q: dq || undefined, direction: direction || undefined, account: account || undefined }, cursor, 100); return { items: p.items, next: p.next_cursor ?? undefined }; }} />
       </div>} flush>
       {noData ? <EmptyState title="No transactions yet">Connect Barclays to see transactions here.</EmptyState>
         : !ready || query.isLoading ? <div style={{ padding: 18 }}><Skeleton h={240} /></div>

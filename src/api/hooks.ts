@@ -102,12 +102,14 @@ export const useMrrHistory = (ws: string, currency?: string, source?: string) =>
   useQuery({ queryKey: ["mrr-history", ws, currency], queryFn: ({ signal }) => get<T.MrrHistory>(`${W(ws)}/revenue/mrr-history`, { months: 12, currency, source }, signal), ...keep });
 export const useForecast = (ws: string, currency?: string) =>
   useQuery({ queryKey: ["forecast", ws, currency], queryFn: ({ signal }) => get<T.Forecast>(`${W(ws)}/revenue/forecast`, { months: 3, currency }, signal), ...keep });
+/** One page of transactions. The table reads 25 at a time; "Export CSV" reads 100. */
+export const fetchTransactionsPage = (ws: string, f: Filters, p: { q?: string; type?: string; status?: string }, cursor?: string, limit = 25, signal?: AbortSignal) =>
+  get<T.TransactionPage>(`${W(ws)}/revenue/transactions`, { from: f.from, to: f.to, currency: f.currency, source: f.source, product: f.product, ...p, limit, cursor }, signal);
 export function useTransactions(ws: string, f: Filters, p: { q?: string; type?: string; status?: string }) {
   return useInfiniteQuery({
     queryKey: ["transactions", ws, f.from, f.to, f.currency, f.source, f.product, p],
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) =>
-      get<T.TransactionPage>(`${W(ws)}/revenue/transactions`, { from: f.from, to: f.to, currency: f.currency, source: f.source, product: f.product, ...p, limit: 25, cursor: pageParam }, signal),
+    queryFn: ({ pageParam, signal }) => fetchTransactionsPage(ws, f, p, pageParam, 25, signal),
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     placeholderData: keepPreviousData,
   });
@@ -144,8 +146,9 @@ export const useRetention = (ws: string) =>
 export const useSegments = (ws: string, by: "status" | "value", currency?: string) =>
   useQuery({ queryKey: ["cust-segments", ws, by, currency], queryFn: ({ signal }) => get<T.Segments>(`${C(ws)}/segments`, { by, currency }, signal), ...keep });
 export interface CustomerListParams { q?: string; status?: string; sort: string; order: "asc" | "desc"; currency?: string; min_spend?: number; inactive_days?: number; limit: number; offset: number }
+export const fetchCustomersPage = (ws: string, p: CustomerListParams, signal?: AbortSignal) => get<T.CustomerPage>(C(ws), p as unknown as Query, signal);
 export const useCustomers = (ws: string, p: CustomerListParams) =>
-  useQuery({ queryKey: ["customers", ws, p], queryFn: ({ signal }) => get<T.CustomerPage>(C(ws), p as unknown as Query, signal), placeholderData: keepPreviousData });
+  useQuery({ queryKey: ["customers", ws, p], queryFn: ({ signal }) => fetchCustomersPage(ws, p, signal), placeholderData: keepPreviousData });
 export const useCustomer = (ws: string, id: string | null) =>
   useQuery({ queryKey: ["customer", ws, id], enabled: !!id, queryFn: () => get<T.CustomerProfile>(`${C(ws)}/${id}`) });
 
@@ -158,11 +161,13 @@ export const useStoreSeries = (ws: string, f: Filters, interval: string, enabled
 export interface ProductListParams { q?: string; sort: "revenue" | "units" | "title" | "inventory"; limit: number; offset: number }
 export const useStoreProducts = (ws: string, f: Filters, p: ProductListParams, enabled = true) =>
   useQuery({ queryKey: ["store-products", ws, f.from, f.to, f.currency, p], enabled, queryFn: ({ signal }) => get<T.StoreProductPage>(`${W(ws)}/store/products`, dated(f, { currency: f.currency, ...p }), signal), placeholderData: keepPreviousData });
+export const fetchStoreOrdersPage = (ws: string, f: Filters, p: { q?: string; status?: string }, cursor?: string, limit = 25, signal?: AbortSignal) =>
+  get<T.StoreOrderPage>(`${W(ws)}/store/orders`, dated(f, { currency: f.currency, ...p, limit, cursor }), signal);
 export function useStoreOrders(ws: string, f: Filters, p: { q?: string; status?: string }, enabled = true) {
   return useInfiniteQuery({
     queryKey: ["store-orders", ws, f.from, f.to, f.currency, p], enabled,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) => get<T.StoreOrderPage>(`${W(ws)}/store/orders`, dated(f, { currency: f.currency, ...p, limit: 25, cursor: pageParam }), signal),
+    queryFn: ({ pageParam, signal }) => fetchStoreOrdersPage(ws, f, p, pageParam, 25, signal),
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     placeholderData: keepPreviousData,
   });
@@ -179,11 +184,13 @@ export const useBankSummary = (ws: string, f: Filters, enabled = true) =>
   useQuery({ queryKey: ["bank-summary", ws, f.from, f.to], enabled, retry: false, queryFn: ({ signal }) => get<T.BankSummary>(`${W(ws)}/bank/summary`, dated(f), signal), ...keep });
 export const useBankSeries = (ws: string, f: Filters, interval: string, p: { currency?: string; account?: string }, enabled = true) =>
   useQuery({ queryKey: ["bank-series", ws, f.from, f.to, interval, p], enabled, retry: false, queryFn: ({ signal }) => get<T.BankSeries>(`${W(ws)}/bank/timeseries`, dated(f, { interval, ...p }), signal), ...keep });
+export const fetchBankTransactionsPage = (ws: string, f: Filters, p: { q?: string; direction?: string; account?: string }, cursor?: string, limit = 25, signal?: AbortSignal) =>
+  get<T.BankTransactionPage>(`${W(ws)}/bank/transactions`, dated(f, { currency: f.currency, ...p, limit, cursor }), signal);
 export function useBankTransactions(ws: string, f: Filters, p: { q?: string; direction?: string; account?: string }, enabled = true) {
   return useInfiniteQuery({
     queryKey: ["bank-transactions", ws, f.from, f.to, f.currency, p], enabled, retry: false,
     initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) => get<T.BankTransactionPage>(`${W(ws)}/bank/transactions`, dated(f, { currency: f.currency, ...p, limit: 25, cursor: pageParam }), signal),
+    queryFn: ({ pageParam, signal }) => fetchBankTransactionsPage(ws, f, p, pageParam, 25, signal),
     getNextPageParam: (last) => last.next_cursor ?? undefined,
     placeholderData: keepPreviousData,
   });
@@ -220,3 +227,65 @@ export function useSetTracking(ws: string) {
     onSuccess: () => { void invalidateData(qc); },
   });
 }
+
+// ── team, workspace settings and the account ─────────────────
+export const useMembers = (ws: string) => useQuery({ queryKey: ["members", ws], queryFn: () => get<T.Member[]>(`${W(ws)}/members`), staleTime: 15_000 });
+/** Open invitations (owners and admins only, so it stays off for everyone else). */
+export const useInvites = (ws: string, enabled: boolean) => useQuery({ queryKey: ["invites", ws], enabled, queryFn: () => get<T.Invite[]>(`${W(ws)}/invites`) });
+
+function useTeamMutation<V, R = unknown>(ws: string, fn: (v: V) => Promise<R>, keys: string[] = ["members", "invites"]) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: fn, onSuccess: () => { for (const k of keys) void qc.invalidateQueries({ queryKey: [k, ws] }); } });
+}
+export const useCreateInvite = (ws: string) => useTeamMutation(ws, (v: { email: string; role: T.Invite["role"] }) => post<T.CreatedInvite>(`${W(ws)}/invites`, v));
+export const useRevokeInvite = (ws: string) => useTeamMutation(ws, (id: string) => del(`${W(ws)}/invites/${id}`));
+export const useSetMemberRole = (ws: string) => useTeamMutation(ws, (v: { user_id: string; role: T.Invite["role"] }) => post<void>(`${W(ws)}/members/${v.user_id}/role`, { role: v.role }));
+export const useRemoveMember = (ws: string) => useTeamMutation(ws, (user_id: string) => del(`${W(ws)}/members/${user_id}`));
+
+export function useTransferOwnership(ws: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (user_id: string) => post<void>(`${W(ws)}/transfer`, { user_id }),
+    onSuccess: () => { void qc.invalidateQueries(); }, // everyone's role changed, including this person's own
+  });
+}
+export function useLeaveWorkspace(ws: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: () => post<void>(`${W(ws)}/leave`), onSuccess: () => { qc.removeQueries({ predicate: (q) => q.queryKey[1] === ws }); void qc.invalidateQueries({ queryKey: ["workspaces"] }); } });
+}
+export function useRenameWorkspace(ws: string) {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (name: string) => post<T.Workspace>(`${W(ws)}/rename`, { name }), onSuccess: () => { void qc.invalidateQueries({ queryKey: ["workspaces"] }); } });
+}
+/**
+ * Deletes a real workspace. Its connections are switched off through the BLOOM server first (which also asks each service
+ * to cut BLOOM off and deletes what was imported); if that can't be done nothing is deleted, so no service is left trusting
+ * credentials that BLOOM no longer holds.
+ */
+export function useDeleteWorkspace(ws: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async () => {
+      const live = (await get<T.Integration[]>(`${W(ws)}/integrations`)).filter((i) => i.status !== "disconnected");
+      for (const i of live) {
+        try {
+          await disconnectIntegration(ws, i.id, true);
+        } catch (e) {
+          const why = e instanceof Error ? e.message : "Try again in a moment.";
+          throw new ApiError(e instanceof ApiError ? e.status : 500, `Couldn't disconnect ${i.display_name || i.provider} first, so nothing was deleted. ${why}`, e);
+        }
+      }
+      await post<void>(`${W(ws)}/delete`);
+    },
+    onSuccess: () => { qc.removeQueries({ predicate: (q) => q.queryKey[1] === ws }); void qc.invalidateQueries({ queryKey: ["workspaces"] }); },
+  });
+}
+
+/** What an invitation link is for (asked once the person is signed in). */
+export const useInvitePreview = (token: string) =>
+  useQuery({ queryKey: ["invite", token], queryFn: () => post<T.InvitePreview>("/invites/preview", { token }), retry: false, staleTime: Infinity, gcTime: 0 });
+export function useAcceptInvite() {
+  const qc = useQueryClient();
+  return useMutation({ mutationFn: (token: string) => post<T.Workspace>("/invites/accept", { token }), onSuccess: () => { void qc.invalidateQueries({ queryKey: ["workspaces"] }); } });
+}
+export const useDeleteAccount = () => useMutation({ mutationFn: (email: string) => post<void>("/account/delete", { email }) });
